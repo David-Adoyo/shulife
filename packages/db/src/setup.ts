@@ -243,6 +243,8 @@ export async function invoiceTerm(db: Db, s: School, actor: string) {
           feeItems: items,
           term: { opening: term.opening, closing: term.closing },
         });
+        // The opening balance is a charge on this term's invoice ("Balance brought forward"), so it shows
+        // on statements. (The ledger kind brought_forward is reserved for term-close carry-over pairs.)
         const bf = opening.get(l.id) ?? 0;
         if (bf > 0) inv.lines.unshift({ key: `charge:${arrears.id}`, kind: "charge", feeItemId: arrears.id, feeItemCode: "arrears", description: "Balance brought forward", amount: bf, optional: false });
         if (bf < 0) credits.set(l.familyId, (credits.get(l.familyId) ?? 0) - bf);
@@ -257,7 +259,7 @@ export async function invoiceTerm(db: Db, s: School, actor: string) {
           await db.query(`insert into invoice_lines (id, org_id, invoice_id, fee_item_id, kind, description, amount_cents, optional) values ($1,$2,$3,$4,$5,$6,$7,$8)`, [lineId, org, id, line.feeItemId, line.kind, line.description, line.amount, line.optional]);
           await db.query(
             `insert into ledger_entries (id, org_id, learner_id, term_id, kind, description, amount_cents, ref, created_at) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-            [uid("le", `${id}:${line.key}`), org, l.id, term.id, line.feeItemCode === "arrears" ? "brought_forward" : line.kind === "charge" ? "invoice_line" : "discount", line.description, line.amount, number, posted],
+            [uid("le", `${id}:${line.key}`), org, l.id, term.id, line.kind === "charge" ? "invoice_line" : "discount", line.description, line.amount, number, posted],
           );
         }
         count++;

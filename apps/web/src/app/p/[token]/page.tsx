@@ -1,204 +1,582 @@
 import type { Metadata } from "next";
-import { schoolForFamily } from "@/lib/db";
 import { notFound } from "next/navigation";
-import { formatDate, formatKes } from "@shulife/core";
+import { formatDate, formatKes, formatTime } from "@shulife/core";
+import { familyEnquiries, familyEvents, familyNotices, markNoticeRead, type FamilyEvent, type FamilyNotice, type Thread } from "@shulife/db";
 import { parentView } from "@shulife/demo";
 import { Wordmark } from "@/components/brand";
+import { ENQUIRY_STATUS, ENQUIRY_TAGS, EVENT_KINDS } from "@/lib/comms-labels";
+import { getPool, orgForFamily, schoolForFamily, UUID_RE, withDb } from "@/lib/db";
 import { verifyParentToken } from "@/lib/session";
+import { acknowledgeAction, newEnquiryAction, replyAction, rsvpAction } from "./actions";
+import { T, type Lang } from "./strings";
 
 /**
- * Parent portal (§10.2): mobile-first, light, and the balance and payment
- * instructions render on the server, so they work without JavaScript.
- * Access is a signed, expiring link — no password, no app.
+ * Family Hub (masterplan v3 §5): one place for a family's school updates, calendar,
+ * children, fees and questions to the school. Mobile-first, renders on the server and
+ * works without JavaScript. Access is the family's signed, expiring link; every query is
+ * scoped to that family in its own school.
  */
-export const metadata: Metadata = { title: "Your school fees", robots: { index: false } };
+export const metadata: Metadata = { title: "Family Hub", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-const T = {
-  en: { hello: "Hello", balance: "Family balance", pay: "Pay now", how: "How to pay", paybill: "Paybill", account: "Account", children: "Your children", receipts: "Receipts", statement: "Statement", plan: "Payment plan", notices: "Notices", paid: "Fully paid", due: "due", lang: "Kiswahili", instalment: "Instalment", verify: "Verify", term: "Term", noReceipts: "No receipts yet.", ratiba: "Auto-pay with M-PESA Ratiba is available for plan instalments.", stk: "We’ll send an M-Pesa prompt to your phone.", family: "Or pay for all children with your family code" },
-  sw: { hello: "Habari", balance: "Salio la familia", pay: "Lipa sasa", how: "Jinsi ya kulipa", paybill: "Paybill", account: "Akaunti", children: "Watoto wako", receipts: "Risiti", statement: "Taarifa", plan: "Mpango wa malipo", notices: "Matangazo", paid: "Umelipa yote", due: "inatakiwa", lang: "English", instalment: "Awamu", verify: "Thibitisha", term: "Muhula", noReceipts: "Hakuna risiti bado.", ratiba: "Unaweza kulipa awamu kiotomatiki kwa M-PESA Ratiba.", stk: "Tutatuma ombi la M-PESA kwenye simu yako.", family: "Au walipie watoto wote kwa namba ya familia" },
-};
+type Tab = "home" | "updates" | "calendar" | "fees" | "enquiries";
+type Q = { lang?: string; tab?: string; n?: string; t?: string; child?: string; new?: string; done?: string; error?: string };
 
-export default async function ParentPortal({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ lang?: string; paid?: string }> }) {
+export default async function FamilyHub({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<Q> }) {
   const { token } = await params;
-  const { lang: langParam, paid } = await searchParams;
+  const q = await searchParams;
   const familyId = verifyParentToken(token);
   if (!familyId) notFound();
   const s = await schoolForFamily(familyId);
   if (!s) notFound();
   const v = parentView(s, familyId);
   if (!v) notFound();
-  const lang = langParam === "sw" || (langParam !== "en" && v.family.lang === "sw") ? "sw" : "en";
+  const lang: Lang = q.lang === "sw" || (q.lang !== "en" && v.family.lang === "sw") ? "sw" : "en";
   const t = T[lang];
+  const tab: Tab = (["home", "updates", "calendar", "fees", "enquiries"] as const).find((x) => x === q.tab) ?? "home";
+  const live = Boolean(getPool());
+  const org = live ? await orgForFamily(familyId) : null;
+
+  // Opening a notice records that the family has seen it (not the same as acknowledging it).
+  if (org && q.n && UUID_RE.test(q.n)) await withDb((c) => markNoticeRead(c, org, familyId, q.n!));
+  const [notices, events, threads] = org
+    ? await Promise.all([withDb((c) => familyNotices(c, org, familyId)), withDb((c) => familyEvents(c, org, familyId)), withDb((c) => familyEnquiries(c, org, familyId))]).then(([a, b, c]) => [a ?? [], b ?? [], c ?? []] as [FamilyNotice[], FamilyEvent[], Thread[]])
+    : ([demoNotices(v.notices), [] as FamilyEvent[], [] as Thread[]] as const);
+
+  const href = (query: Record<string, string | undefined>) => {
+    const p = new URLSearchParams({ lang, ...Object.fromEntries(Object.entries(query).filter(([, x]) => x !== undefined)) as Record<string, string> });
+    return `/p/${token}/?${p.toString()}`;
+  };
   const k = (c: number) => formatKes(Math.round(Math.max(0, c) / 100) * 100);
+  const childName = (id: string) => v.children.find((c) => c.id === id)?.name ?? "";
+  const today = new Date().toISOString().slice(0, 10);
+  const upcoming = events.filter((e) => e.date >= today && e.status === "published");
+  const needsAck = notices.filter((n) => n.requiresAck && !n.acknowledgedAt && !n.past);
+  const unread = notices.filter((n) => !n.readAt && !n.past);
+  const rsvpDue = upcoming.filter((e) => e.rsvp && !e.response);
+  const answered = threads.filter((x) => x.status === "answered");
+  const hidden = { token, lang };
 
   return (
-    <main lang={lang === "sw" ? "sw" : "en-GB"} className="mx-auto min-h-screen max-w-md bg-cream-50 pb-16">
-      <header className="flex items-center justify-between bg-navy-900 px-5 py-4 text-cream-50">
-        <div>
-          <p className="font-display text-xl">{v.school}</p>
-          <p className="text-xs text-cream-100/70">{v.campus.name.replace("Mlima Academy, ", "")} · {v.term.name}</p>
+    <div lang={lang === "sw" ? "sw" : "en-GB"} className="mx-auto min-h-screen max-w-md bg-cream-50 pb-24">
+      <header className="sticky top-0 z-20 flex items-center justify-between bg-navy-900 px-5 py-3.5 text-cream-50">
+        <div className="min-w-0">
+          <p className="truncate font-display text-lg">{v.school}</p>
+          <p className="truncate text-xs text-cream-100/70">{v.term.name} · {v.family.displayName}</p>
         </div>
-        <a href={`?lang=${lang === "en" ? "sw" : "en"}`} className="rounded-full bg-cream-50/10 px-3 py-1.5 text-xs font-semibold">
-          {t.lang}
+        <a href={href({ tab, n: q.n, t: q.t, child: q.child }).replace(`lang=${lang}`, `lang=${lang === "en" ? "sw" : "en"}`)} className="shrink-0 rounded-full bg-cream-50/10 px-3 py-1.5 text-xs font-semibold">
+          {t.otherLang}
         </a>
       </header>
 
-      <section className="px-5 pt-6">
-        <p className="text-ink-600">
-          {t.hello}, {v.family.displayName.replace("The ", "").replace(" family", "")} 👋
-        </p>
-        <p className="mt-4 text-sm font-semibold uppercase tracking-wider text-ink-600">{t.balance}</p>
-        <p className="font-display text-5xl text-navy-900">{v.balance > 0 ? k(v.balance) : t.paid}</p>
-        {v.nextDue && (
-          <p className="mt-1 text-sm text-ink-600">
-            {t.instalment} {v.nextDue.n}: {k(v.nextDue.amount - v.nextDue.paid)} {t.due} {formatDate(new Date(v.nextDue.dueDate))}
-          </p>
+      <main className="px-4 pt-5">
+        {q.done && <Banner tone="ok">{q.done === "ack" ? t.ackDone : q.done === "rsvp" ? t.rsvpDone : t.sentDone}</Banner>}
+        {q.error && <Banner tone="err">{q.error === "short" ? t.tooShort : t.notAvailable}</Banner>}
+
+        {tab === "home" && (
+          <div className="space-y-5">
+            <p className="text-ink-600">{t.hello}</p>
+            {(needsAck.length > 0 || rsvpDue.length > 0 || answered.length > 0) && (
+              <Section title={t.attention}>
+                <ul className="space-y-2">
+                  {needsAck.map((n) => (
+                    <Row key={n.id} href={href({ tab: "updates", n: n.id })} title={n.title} sub={t.pleaseAck} badge={t.action} tone="warn" />
+                  ))}
+                  {rsvpDue.map((e) => (
+                    <Row key={e.id} href={href({ tab: "calendar" })} title={e.title} sub={`${t.areYouComing} · ${fmtDay(e.date, lang)}`} badge={t.reply} tone="warn" />
+                  ))}
+                  {answered.map((x) => (
+                    <Row key={x.id} href={href({ tab: "enquiries", t: x.id })} title={x.subject} sub={t.schoolReplied} badge={t.new} tone="ok" />
+                  ))}
+                </ul>
+              </Section>
+            )}
+            <Section title={t.children}>
+              <ul className="space-y-2">
+                {v.children.map((c) => (
+                  <li key={c.id}>
+                    <a href={href({ tab: "fees", child: c.id })} className="flex items-center justify-between rounded-xl bg-white p-4 ring-1 ring-cream-200">
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold text-navy-900">{c.fullName}</span>
+                        <span className="block text-sm text-ink-600">{c.grade} · ADM {c.admission}</span>
+                      </span>
+                      <span className={`shrink-0 text-right text-sm font-semibold ${c.balance > 0 ? "text-navy-900" : "text-paid"}`}>{c.balance > 0 ? k(c.balance) : t.upToDate}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+            <FeeSummary v={v} t={t} k={k} href={href({ tab: "fees" })} />
+            {upcoming.length > 0 && (
+              <Section title={t.comingUp} more={{ href: href({ tab: "calendar" }), label: t.calendar }}>
+                <ul className="space-y-2">{upcoming.slice(0, 3).map((e) => <EventItem key={e.id} e={e} lang={lang} />)}</ul>
+              </Section>
+            )}
+            <Section title={t.latest} more={{ href: href({ tab: "updates" }), label: t.allUpdates }}>
+              {notices.length ? (
+                <ul className="space-y-2">
+                  {notices.slice(0, 3).map((n) => (
+                    <Row key={n.id} href={live ? href({ tab: "updates", n: n.id }) : href({ tab: "updates" })} title={n.title} sub={fmtDay(n.publishedAt, lang)} badge={!n.readAt && live ? t.new : undefined} tone={n.priority === "urgent" ? "urgent" : "ok"} />
+                  ))}
+                </ul>
+              ) : (
+                <Empty>{t.noUpdates}</Empty>
+              )}
+            </Section>
+          </div>
         )}
-        {paid ? (
-          <p role="status" className="mt-5 rounded-xl bg-paid/10 p-4 text-sm font-semibold text-paid">
-            {t.stk}
+
+        {tab === "updates" && <Updates notices={notices} q={q} t={t} lang={lang} href={href} childName={childName} hidden={hidden} live={live} unread={unread.length} />}
+
+        {tab === "calendar" && (
+          <div className="space-y-5">
+            <h1 className="font-display text-2xl text-navy-900">{t.calendar}</h1>
+            <p className="text-xs text-ink-600">{t.nairobiTime}</p>
+            {upcoming.length === 0 && <Empty>{live ? t.noEvents : t.needsSchool}</Empty>}
+            <ul className="space-y-3">
+              {upcoming.map((e) => (
+                <EventItem key={e.id} e={e} lang={lang}>
+                  {e.rsvp && (
+                    <form action={rsvpAction} className="mt-3 flex flex-wrap gap-2">
+                      <Hidden {...hidden} />
+                      <input type="hidden" name="eventId" value={e.id} />
+                      {(["yes", "no", "maybe"] as const).map((r) => (
+                        <button key={r} name="response" value={r} aria-pressed={e.response === r} className={`h-10 rounded-full px-4 text-sm font-semibold ${e.response === r ? "bg-navy-900 text-cream-50" : "ring-1 ring-cream-200 text-navy-900"}`}>
+                          {t[r]}
+                        </button>
+                      ))}
+                    </form>
+                  )}
+                </EventItem>
+              ))}
+            </ul>
+            {events.some((e) => e.status === "cancelled" && e.date >= today) && (
+              <Section title={t.cancelled}>
+                <ul className="space-y-2">{events.filter((e) => e.status === "cancelled" && e.date >= today).map((e) => <EventItem key={e.id} e={e} lang={lang} />)}</ul>
+              </Section>
+            )}
+          </div>
+        )}
+
+        {tab === "fees" && <Fees v={v} t={t} k={k} lang={lang} token={token} href={href} child={q.child} />}
+
+        {tab === "enquiries" && <Enquiries threads={threads} q={q} t={t} lang={lang} href={href} hidden={hidden} live={live} />}
+      </main>
+
+      <footer className="mt-10 flex flex-col items-center gap-1 px-5 text-center text-xs text-ink-400">
+        <Wordmark size="sm" />
+        <span>{t.footer}</span>
+        {s.org.isDemo && <span>{t.demo}</span>}
+      </footer>
+
+      <nav aria-label={t.menu} className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-md border-t border-cream-200 bg-white">
+        {([
+          ["home", t.home, 0],
+          ["updates", t.updates, unread.length],
+          ["calendar", t.calendar, rsvpDue.length],
+          ["fees", t.fees, 0],
+          ["enquiries", t.help, answered.length],
+        ] as const).map(([key, l, badge]) => (
+          <a key={key} href={href({ tab: key })} aria-current={tab === key ? "page" : undefined} className={`relative flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[0.72rem] font-semibold ${tab === key ? "text-navy-900" : "text-ink-400"}`}>
+            <span className={`h-1 w-6 rounded-full ${tab === key ? "bg-gold-500" : "bg-transparent"}`} />
+            {l}
+            {badge > 0 && <span className="absolute right-[22%] top-1 rounded-full bg-due px-1.5 text-[0.6rem] text-white">{badge}</span>}
+          </a>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+/* ---------------- Sections ---------------- */
+
+type Str = (typeof T)["en"];
+type Href = (q: Record<string, string | undefined>) => string;
+
+function Updates({ notices, q, t, lang, href, childName, hidden, live, unread }: { notices: FamilyNotice[]; q: Q; t: Str; lang: Lang; href: Href; childName: (id: string) => string; hidden: { token: string; lang: Lang }; live: boolean; unread: number }) {
+  const open = q.n ? notices.find((n) => n.id === q.n) : null;
+  if (open) {
+    const body = lang === "sw" && open.bodySw ? open.bodySw : open.bodyEn;
+    const kids = open.learnerIds.map(childName).filter(Boolean);
+    return (
+      <article className="space-y-4">
+        <a href={href({ tab: "updates" })} className="text-sm font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4">{t.allUpdates}</a>
+        <div className="rounded-2xl bg-white p-5 ring-1 ring-cream-200">
+          {open.priority !== "routine" && <p className={`mb-2 inline-block rounded px-2 py-0.5 text-xs font-bold ${open.priority === "urgent" ? "bg-due text-white" : "bg-gold-200 text-navy-900"}`}>{open.priority === "urgent" ? t.urgent : t.important}</p>}
+          <h1 className="font-display text-2xl leading-tight text-navy-900">{open.title}</h1>
+          <p className="mt-1 text-xs text-ink-600">
+            {fmtDay(open.publishedAt, lang)}
+            {kids.length ? ` · ${t.about} ${kids.join(", ")}` : ""}
           </p>
-        ) : (
-          v.balance > 0 && (
-            <form className="mt-5">
-              <input type="hidden" name="paid" value="1" />
-              <input type="hidden" name="lang" value={lang} />
-              <button className="h-14 w-full rounded-2xl bg-gold-400 text-lg font-bold text-navy-950 shadow-soft">
-                {t.pay} · {k(v.balance)}
-              </button>
+          <p className="mt-4 whitespace-pre-line leading-relaxed text-ink-900">{body}</p>
+          {lang === "sw" && !open.bodySw && <p className="mt-2 text-xs text-ink-600">{t.englishOnly}</p>}
+        </div>
+        {open.requiresAck || open.responsePrompt ? (
+          open.acknowledgedAt ? (
+            <Banner tone="ok">
+              {t.acknowledgedOn} {fmtDay(open.acknowledgedAt, lang)}
+              {open.response ? ` · “${open.response}”` : ""}
+            </Banner>
+          ) : open.past ? null : (
+            <form action={acknowledgeAction} className="space-y-3 rounded-2xl bg-white p-5 ring-1 ring-cream-200">
+              <Hidden {...hidden} />
+              <input type="hidden" name="noticeId" value={open.id} />
+              {open.responsePrompt && (
+                <label className="block text-sm font-semibold text-navy-900">
+                  {open.responsePrompt}
+                  <input name="response" maxLength={500} className="mt-1 block h-11 w-full rounded-lg border border-cream-200 px-3" />
+                </label>
+              )}
+              <button className="h-12 w-full rounded-full bg-navy-900 font-semibold text-cream-50">{open.responsePrompt ? t.sendAnswer : t.acknowledge}</button>
             </form>
           )
-        )}
-      </section>
+        ) : null}
+      </article>
+    );
+  }
+  const current = notices.filter((n) => !n.past);
+  const past = notices.filter((n) => n.past);
+  return (
+    <div className="space-y-5">
+      <h1 className="font-display text-2xl text-navy-900">{t.updates}</h1>
+      {unread > 0 && <p className="text-sm text-ink-600">{unread} {t.unreadCount}</p>}
+      {current.length === 0 && <Empty>{t.noUpdates}</Empty>}
+      <ul className="space-y-2">
+        {current.map((n) => (
+          <Row
+            key={n.id}
+            href={live ? href({ tab: "updates", n: n.id }) : undefined}
+            title={n.title}
+            sub={`${fmtDay(n.publishedAt, lang)}${n.learnerIds.length && !live ? "" : ""}`}
+            body={!live ? (lang === "sw" && n.bodySw ? n.bodySw : n.bodyEn) : undefined}
+            badge={n.requiresAck && !n.acknowledgedAt ? t.action : live && !n.readAt ? t.new : n.acknowledgedAt ? t.done : undefined}
+            tone={n.priority === "urgent" ? "urgent" : n.requiresAck && !n.acknowledgedAt ? "warn" : "ok"}
+          />
+        ))}
+      </ul>
+      {past.length > 0 && (
+        <Section title={t.past}>
+          <ul className="space-y-2">
+            {past.map((n) => <Row key={n.id} href={href({ tab: "updates", n: n.id })} title={n.title} sub={fmtDay(n.publishedAt, lang)} />)}
+          </ul>
+        </Section>
+      )}
+    </div>
+  );
+}
 
-      <section className="mx-5 mt-6 rounded-2xl bg-white p-5 shadow-soft">
-        <p className="font-semibold text-navy-900">{t.how}</p>
-        <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-          <div className="rounded-xl bg-cream-100 p-3">
-            <dt className="text-ink-600">{t.paybill}</dt>
-            <dd className="font-mono text-lg font-bold text-navy-900">{v.campus.paybill}</dd>
-          </div>
-          <div className="rounded-xl bg-cream-100 p-3">
-            <dt className="text-ink-600">{t.account}</dt>
-            <dd className="font-mono text-lg font-bold text-navy-900">{v.children[0].admission}</dd>
+type View = NonNullable<ReturnType<typeof parentView>>;
+
+function FeeSummary({ v, t, k, href }: { v: View; t: Str; k: (c: number) => string; href: string }) {
+  const net = Math.max(0, v.outstanding - v.credit);
+  return (
+    <a href={href} className="block rounded-2xl bg-navy-900 p-5 text-cream-50">
+      <p className="text-sm text-cream-100/80">{t.balance}</p>
+      <p className="mt-1 font-display text-4xl">{net > 0 ? k(net) : t.allPaid}</p>
+      {v.credit > 0 && <p className="mt-1 text-sm text-cream-100/80">{t.afterCredit} {k(v.credit)}</p>}
+      {v.nextDue && (
+        <p className="mt-2 text-sm text-gold-300">
+          {t.instalment} {v.nextDue.n}: {k(v.nextDue.amount - v.nextDue.paid)} · {formatDate(new Date(v.nextDue.dueDate))}
+        </p>
+      )}
+      <p className="mt-3 text-xs font-semibold underline decoration-gold-400 underline-offset-4">{t.seeStatements}</p>
+    </a>
+  );
+}
+
+function Fees({ v, t, k, lang, token, href, child }: { v: View; t: Str; k: (c: number) => string; lang: Lang; token: string; href: Href; child?: string }) {
+  const c = v.children.find((x) => x.id === child) ?? v.children[0];
+  const net = Math.max(0, v.outstanding - v.credit);
+  return (
+    <div className="space-y-5">
+      <h1 className="font-display text-2xl text-navy-900">{t.fees}</h1>
+      <div className="rounded-2xl bg-white p-5 ring-1 ring-cream-200">
+        <dl className="space-y-2 text-sm">
+          {v.children.map((x) => (
+            <div key={x.id} className="flex justify-between gap-3">
+              <dt className="text-ink-600">{x.fullName}</dt>
+              <dd className="font-semibold text-navy-900">{x.balance > 0 ? k(x.balance) : t.upToDate}</dd>
+            </div>
+          ))}
+          {v.credit > 0 && (
+            <div className="flex justify-between gap-3 text-paid">
+              <dt>{t.creditLabel}</dt>
+              <dd className="font-semibold">− {k(v.credit)}</dd>
+            </div>
+          )}
+          <div className="flex justify-between gap-3 border-t border-cream-200 pt-2 text-base">
+            <dt className="font-semibold text-navy-900">{t.balance}</dt>
+            <dd className="font-display text-xl text-navy-900">{net > 0 ? k(net) : t.allPaid}</dd>
           </div>
         </dl>
-        <p className="mt-3 text-sm text-ink-600">
-          {t.family}: <b className="font-mono text-navy-900">{v.family.code}</b>
-        </p>
-      </section>
+        <p className="mt-3 text-xs leading-relaxed text-ink-600">{t.recordsNote}</p>
+      </div>
 
-      <section className="mt-6 px-5">
-        <h2 className="font-semibold text-navy-900">{t.children}</h2>
-        <ul className="mt-3 space-y-3">
-          {v.children.map((c) => (
-            <li key={c.admission} className="flex items-center justify-between rounded-2xl bg-white p-4 shadow-soft">
-              <div>
-                <p className="font-semibold text-navy-900">{c.fullName}</p>
-                <p className="text-sm text-ink-600">
-                  {c.grade} · ADM {c.admission}
-                </p>
-              </div>
-              <p className={`font-semibold ${c.balance > 0 ? "text-navy-900" : "text-paid"}`}>{c.balance > 0 ? k(c.balance) : "✓"}</p>
+      <div className="rounded-2xl bg-white p-5 ring-1 ring-cream-200">
+        <h2 className="font-semibold text-navy-900">{t.how}</h2>
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-ink-900">
+          <li>{t.step1}</li>
+          <li>
+            {t.step2} <b className="font-mono">{v.campus.paybill || "—"}</b>
+          </li>
+          <li>{t.step3}</li>
+        </ol>
+        <ul className="mt-3 space-y-1 text-sm">
+          {v.children.map((x) => (
+            <li key={x.id} className="flex justify-between rounded-lg bg-cream-50 px-3 py-2">
+              <span>{x.name}</span>
+              <b className="font-mono text-navy-900">{x.admission}</b>
             </li>
           ))}
+          <li className="flex justify-between rounded-lg bg-cream-50 px-3 py-2">
+            <span>{t.allChildren}</span>
+            <b className="font-mono text-navy-900">{v.family.code}</b>
+          </li>
         </ul>
-      </section>
+        <p className="mt-3 text-xs text-ink-600">{t.receiptNote}</p>
+      </div>
 
       {v.plan && (
-        <section className="mx-5 mt-6 rounded-2xl bg-white p-5 shadow-soft">
+        <div className="rounded-2xl bg-white p-5 ring-1 ring-cream-200">
           <h2 className="font-semibold text-navy-900">{t.plan}</h2>
-          <ul className="mt-3 space-y-2 text-sm">
+          <ul className="mt-2 space-y-1.5 text-sm">
             {v.plan.instalments.map((i) => (
               <li key={i.n} className="flex justify-between">
-                <span>
-                  {t.instalment} {i.n} · {formatDate(new Date(i.dueDate))}
-                </span>
-                <span className={i.paid >= i.amount ? "text-paid" : "text-navy-900"}>{i.paid >= i.amount ? "✓" : k(i.amount)}</span>
+                <span>{t.instalment} {i.n} · {formatDate(new Date(i.dueDate))}</span>
+                <span className={i.paid >= i.amount ? "text-paid" : "text-navy-900"}>{i.paid >= i.amount ? t.paidShort : k(i.amount - i.paid)}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-ink-600">{t.ratiba}</p>
-        </section>
+        </div>
       )}
 
-      <section id="statement" className="mx-5 mt-6 rounded-2xl bg-white p-5 shadow-soft">
-        <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-navy-900">
-            {t.statement} · {v.children[0].name}
-          </h2>
-          <a href={`/api/pdf/statement/${token}/`} className="text-xs font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4">
-            PDF
-          </a>
+      <div className="rounded-2xl bg-white p-5 ring-1 ring-cream-200">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-semibold text-navy-900">{t.statement}</h2>
+          <a href={`/api/pdf/statement/${token}/`} className="text-xs font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4">PDF</a>
         </div>
-        {v.children[0].statement.sections.slice(-1).map((sec) => (
-          <table key={sec.termKey} className="mt-3 w-full text-sm tabular">
+        {v.children.length > 1 && (
+          <nav aria-label={t.children} className="mt-3 flex flex-wrap gap-2">
+            {v.children.map((x) => (
+              <a key={x.id} href={href({ tab: "fees", child: x.id })} aria-current={x.id === c.id ? "true" : undefined} className={`rounded-full px-3 py-1.5 text-sm font-semibold ${x.id === c.id ? "bg-navy-900 text-cream-50" : "ring-1 ring-cream-200 text-navy-900"}`}>
+                {x.name}
+              </a>
+            ))}
+          </nav>
+        )}
+        <p className="mt-3 text-sm font-semibold text-navy-900">{c.fullName} · {c.grade}</p>
+        {c.statement.sections.slice(-2).map((sec) => (
+          <table key={sec.termKey} className="mt-2 w-full text-sm tabular">
+            <caption className="py-1 text-left text-xs font-semibold text-ink-600">{t.term} {sec.termKey.split("-").reverse().join(" · ")}</caption>
             <tbody className="divide-y divide-cream-200">
               {sec.broughtForward !== 0 && (
                 <tr>
-                  <td className="py-2 text-ink-600">B/F</td>
+                  <td className="py-2 text-ink-600">{t.fromBefore}</td>
                   <td className="py-2 text-right">{k(sec.broughtForward)}</td>
                 </tr>
               )}
               {sec.lines.map((l) => (
                 <tr key={l.id}>
-                  <td className="py-2 text-navy-900">{l.description}</td>
+                  <td className="py-2 pr-2 text-navy-900">
+                    {l.description}
+                    <span className="block text-[0.7rem] text-ink-600">{lineKind(l.kind, t)}{l.ref ? ` · ${l.ref}` : ""}</span>
+                  </td>
                   <td className={`py-2 text-right ${l.amount < 0 ? "text-paid" : ""}`}>
                     {l.amount < 0 ? "− " : ""}
                     {formatKes(Math.abs(Math.round(l.amount / 100) * 100))}
                   </td>
                 </tr>
               ))}
+              <tr>
+                <td className="py-2 font-semibold text-navy-900">{t.closing}</td>
+                <td className="py-2 text-right font-semibold text-navy-900">{sec.closing < 0 ? `− ${k(-sec.closing)}` : k(sec.closing)}</td>
+              </tr>
             </tbody>
           </table>
         ))}
-      </section>
+      </div>
 
-      <section className="mx-5 mt-6 rounded-2xl bg-white p-5 shadow-soft">
+      <div className="rounded-2xl bg-white p-5 ring-1 ring-cream-200">
         <h2 className="font-semibold text-navy-900">{t.receipts}</h2>
         {v.receipts.length === 0 ? (
           <p className="mt-2 text-sm text-ink-600">{t.noReceipts}</p>
         ) : (
-          <ul className="mt-3 divide-y divide-cream-200 text-sm">
-            {v.receipts.slice(0, 6).map((r) => (
-              <li key={r.number} className="flex items-center justify-between py-2.5">
+          <ul className="mt-2 divide-y divide-cream-200 text-sm">
+            {v.receipts.slice(0, 12).map((r) => (
+              <li key={r.number} className="flex items-center justify-between gap-2 py-2.5">
                 <span>
                   <span className="block font-semibold text-navy-900">{k(r.amount)}</span>
-                  <span className="text-xs text-ink-600">
-                    {r.number} · {formatDate(new Date(r.at))}
-                  </span>
+                  <span className="text-xs text-ink-600">{r.number} · {fmtDay(r.at, lang)}{r.split.length > 1 ? ` · ${r.split.map((x) => x.name).join(", ")}` : ""}</span>
                 </span>
-                <span className="flex gap-3">
-                  <a href={`/api/pdf/receipt/${r.verifyCode}/`} className="text-xs font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4">
-                    PDF
-                  </a>
-                  <a href={`/r/${r.verifyCode}/`} className="text-xs font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4">
-                    {t.verify}
-                  </a>
+                <span className="flex shrink-0 gap-3">
+                  <a href={`/api/pdf/receipt/${r.verifyCode}/`} className="text-xs font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4">PDF</a>
+                  <a href={`/r/${r.verifyCode}/`} className="text-xs font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4">{t.verify}</a>
                 </span>
               </li>
             ))}
           </ul>
         )}
-      </section>
+        <p className="mt-3 text-xs text-ink-600">{t.missingPayment}</p>
+      </div>
+    </div>
+  );
+}
 
-      <section className="mx-5 mt-6">
-        <h2 className="font-semibold text-navy-900">{t.notices}</h2>
-        <ul className="mt-3 space-y-3">
-          {v.notices.slice(0, 3).map((n) => (
-            <li key={n.id} className="rounded-2xl bg-white p-4 text-sm shadow-soft">
-              <p className="font-semibold text-navy-900">{n.title}</p>
-              <p className="mt-1 text-ink-600">{lang === "sw" ? n.bodySw : n.bodyEn}</p>
+function Enquiries({ threads, q, t, lang, href, hidden, live }: { threads: Thread[]; q: Q; t: Str; lang: Lang; href: Href; hidden: { token: string; lang: Lang }; live: boolean }) {
+  if (!live) return <Empty>{t.needsSchool}</Empty>;
+  const open = q.t ? threads.find((x) => x.id === q.t) : null;
+  const field = "mt-1 block w-full rounded-lg border border-cream-200 bg-white px-3 py-2.5";
+  if (open)
+    return (
+      <div className="space-y-4">
+        <a href={href({ tab: "enquiries" })} className="text-sm font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4">{t.yourQuestions}</a>
+        <h1 className="font-display text-2xl text-navy-900">{open.subject}</h1>
+        <p className="text-xs text-ink-600">{ENQUIRY_TAGS[open.tag]?.[lang]} · {ENQUIRY_STATUS[open.status]?.[lang]}</p>
+        <ol className="space-y-3">
+          {open.messages.map((m) => (
+            <li key={m.id} className={`max-w-[88%] rounded-2xl p-3.5 text-sm ${m.direction === "in" ? "ml-auto bg-navy-900 text-cream-50" : "bg-white text-ink-900 ring-1 ring-cream-200"}`}>
+              <p className="whitespace-pre-line">{m.body}</p>
+              <p className={`mt-1 text-[0.7rem] ${m.direction === "in" ? "text-cream-100/70" : "text-ink-600"}`}>{m.direction === "in" ? t.you : (m.author ?? t.school)} · {fmtDay(m.at, lang)} {formatTime(new Date(m.at))}</p>
             </li>
           ))}
-        </ul>
-      </section>
-
-      <footer className="mt-10 flex flex-col items-center gap-2 text-xs text-ink-400">
-        <Wordmark size="sm" />
-        Powered by Shulife · Demo data
-      </footer>
-    </main>
+        </ol>
+        <form action={replyAction} className="space-y-3 rounded-2xl bg-white p-4 ring-1 ring-cream-200">
+          <Hidden {...hidden} />
+          <input type="hidden" name="threadId" value={open.id} />
+          <label className="block text-sm font-semibold text-navy-900">
+            {t.addMessage}
+            <textarea name="body" required rows={3} className={field} />
+          </label>
+          <button className="h-11 w-full rounded-full bg-navy-900 font-semibold text-cream-50">{t.send}</button>
+        </form>
+      </div>
+    );
+  if (q.new)
+    return (
+      <form action={newEnquiryAction} className="space-y-4">
+        <a href={href({ tab: "enquiries" })} className="text-sm font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4">{t.yourQuestions}</a>
+        <h1 className="font-display text-2xl text-navy-900">{t.askSchool}</h1>
+        <Hidden {...hidden} />
+        <label className="block text-sm font-semibold text-navy-900">
+          {t.topic}
+          <select name="tag" className={field} defaultValue="general">
+            {Object.entries(ENQUIRY_TAGS).map(([key, x]) => (
+              <option key={key} value={key}>{x[lang]}</option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-sm font-semibold text-navy-900">
+          {t.subject}
+          <input name="subject" required maxLength={140} className={field} />
+        </label>
+        <label className="block text-sm font-semibold text-navy-900">
+          {t.message}
+          <textarea name="body" required rows={5} className={field} />
+        </label>
+        <label className="block text-sm font-semibold text-navy-900">
+          {t.yourName}
+          <input name="author" maxLength={80} className={field} />
+        </label>
+        <p className="text-xs text-ink-600">{t.privateNote}</p>
+        <button className="h-12 w-full rounded-full bg-navy-900 font-semibold text-cream-50">{t.send}</button>
+      </form>
+    );
+  return (
+    <div className="space-y-5">
+      <h1 className="font-display text-2xl text-navy-900">{t.help}</h1>
+      <a href={href({ tab: "enquiries", new: "1" })} className="flex h-12 items-center justify-center rounded-full bg-navy-900 font-semibold text-cream-50">{t.askSchool}</a>
+      <Section title={t.yourQuestions}>
+        {threads.length === 0 ? (
+          <Empty>{t.noQuestions}</Empty>
+        ) : (
+          <ul className="space-y-2">
+            {threads.map((x) => (
+              <Row key={x.id} href={href({ tab: "enquiries", t: x.id })} title={x.subject} sub={`${ENQUIRY_TAGS[x.tag]?.[lang] ?? ""} · ${fmtDay(x.lastMessageAt, lang)}`} badge={ENQUIRY_STATUS[x.status]?.[lang]} tone={x.status === "answered" ? "ok" : x.status === "open" ? "warn" : undefined} />
+            ))}
+          </ul>
+        )}
+      </Section>
+    </div>
   );
+}
+
+/* ---------------- Small pieces ---------------- */
+
+function Section({ title, children, more }: { title: string; children: React.ReactNode; more?: { href: string; label: string } }) {
+  return (
+    <section>
+      <div className="mb-2 flex items-baseline justify-between">
+        <h2 className="font-semibold text-navy-900">{title}</h2>
+        {more && <a href={more.href} className="text-xs font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4">{more.label}</a>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Row({ href, title, sub, body, badge, tone }: { href?: string; title: string; sub?: string; body?: string; badge?: string; tone?: "ok" | "warn" | "urgent" }) {
+  const badgeCls = tone === "urgent" ? "bg-due text-white" : tone === "warn" ? "bg-gold-200 text-navy-900" : "bg-paid/10 text-paid";
+  const inner = (
+    <>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-navy-900">{title}</span>
+        {sub && <span className="block text-xs text-ink-600">{sub}</span>}
+        {body && <span className="mt-1 block text-sm text-ink-600">{body}</span>}
+      </span>
+      {badge && <span className={`shrink-0 rounded-full px-2 py-0.5 text-[0.7rem] font-bold ${badgeCls}`}>{badge}</span>}
+    </>
+  );
+  const cls = `flex items-start gap-3 rounded-xl bg-white p-4 ring-1 ${tone === "urgent" ? "ring-due/40" : "ring-cream-200"}`;
+  return <li>{href ? <a href={href} className={cls}>{inner}</a> : <div className={cls}>{inner}</div>}</li>;
+}
+
+function EventItem({ e, lang, children }: { e: FamilyEvent; lang: Lang; children?: React.ReactNode }) {
+  const when = e.allDay || !e.startsAt ? "" : ` · ${formatTime(new Date(e.startsAt))}${e.endsAt ? `–${formatTime(new Date(e.endsAt))}` : ""}`;
+  return (
+    <li className="flex gap-3 rounded-xl bg-white p-4 ring-1 ring-cream-200">
+      <div className="w-12 shrink-0 rounded-lg bg-cream-100 py-1 text-center">
+        <p className="text-[0.65rem] font-semibold uppercase text-ink-600">{new Date(`${e.date}T12:00:00+03:00`).toLocaleDateString(lang === "sw" ? "sw-KE" : "en-GB", { month: "short", timeZone: "Africa/Nairobi" })}</p>
+        <p className="font-display text-lg text-navy-900">{Number(e.date.slice(8, 10))}</p>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className={`font-semibold ${e.status === "cancelled" ? "text-ink-400 line-through" : "text-navy-900"}`}>{e.title}</p>
+        <p className="text-xs text-ink-600">
+          {EVENT_KINDS[e.kind]?.[lang] ?? e.kind}
+          {when}
+          {e.location ? ` · ${e.location}` : ""}
+        </p>
+        {e.description && <p className="mt-1 text-sm text-ink-600">{e.description}</p>}
+        {children}
+      </div>
+    </li>
+  );
+}
+
+function Banner({ tone, children }: { tone: "ok" | "err"; children: React.ReactNode }) {
+  return <p role={tone === "err" ? "alert" : "status"} className={`mb-4 rounded-xl p-3 text-sm ${tone === "ok" ? "bg-paid/10 text-navy-900" : "bg-due/10 text-due"}`}>{children}</p>;
+}
+function Empty({ children }: { children: React.ReactNode }) {
+  return <p className="rounded-xl bg-white p-4 text-sm text-ink-600 ring-1 ring-cream-200">{children}</p>;
+}
+function Hidden({ token, lang }: { token: string; lang: Lang }) {
+  return (
+    <>
+      <input type="hidden" name="token" value={token} />
+      <input type="hidden" name="lang" value={lang} />
+    </>
+  );
+}
+
+function fmtDay(at: string, lang: Lang) {
+  const d = at.length === 10 ? new Date(`${at}T12:00:00+03:00`) : new Date(at);
+  return d.toLocaleDateString(lang === "sw" ? "sw-KE" : "en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Africa/Nairobi" });
+}
+
+function lineKind(kind: string, t: Str) {
+  return kind === "allocation" || kind === "credit_applied" ? t.kindPayment : kind === "discount" || kind === "sponsor" || kind === "waiver" ? t.kindDiscount : kind === "reversal" ? t.kindReversal : t.kindCharge;
+}
+
+/** Offline demo (no database): the demo school's fictional notices, read-only. */
+function demoNotices(ns: { id: string; title: string; bodyEn: string; bodySw: string; sentAt: string }[]): FamilyNotice[] {
+  return ns.map((n) => ({ id: n.id, title: n.title, bodyEn: n.bodyEn, bodySw: n.bodySw, priority: "routine", category: "general", publishedAt: n.sentAt, expiresAt: null, requiresAck: false, responsePrompt: null, learnerIds: [], readAt: null, acknowledgedAt: null, response: null, past: false }));
 }

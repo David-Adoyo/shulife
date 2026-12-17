@@ -88,6 +88,9 @@ export const can = {
   approveWaiver: (r: Role) => r === "director" || r === "head",
   reports: (r: Role) => r === "director" || r === "head" || r === "bursar",
   settings: (r: Role) => r === "director",
+  approveNotice: (r: Role) => r === "director" || r === "head",
+  manageEvents: (r: Role) => r === "director" || r === "head" || r === "front_office",
+  enquiries: (r: Role) => r === "director" || r === "head" || r === "bursar" || r === "front_office",
 };
 
 /* ---------- Parent links: signed, expiring, no password (§4.5) ---------- */

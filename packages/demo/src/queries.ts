@@ -269,7 +269,11 @@ export function parentView(s: School, familyId: string) {
     term: currentTerm(s),
     family: d.family,
     balance: d.balance,
-    children: d.kids.map((k) => ({ name: k.learner.firstName, fullName: `${k.learner.firstName} ${k.learner.lastName}`, admission: k.learner.admissionNumber, grade: `${gradeName(k.learner.gradeCode)} ${k.stream.name}`, balance: k.pos.balance, billed: k.pos.billed, statement: k.statement })),
+    children: d.kids.map((k) => ({ id: k.learner.id, name: k.learner.firstName, fullName: `${k.learner.firstName} ${k.learner.lastName}`, admission: k.learner.admissionNumber, grade: `${gradeName(k.learner.gradeCode)} ${k.stream.name}`, campus: s.campuses.find((c) => c.id === k.learner.campusId)?.name ?? "", balance: k.pos.balance, billed: k.pos.billed, paid: k.pos.paid, arrears: k.pos.arrears, statement: k.statement })),
+    /** What the family owes across all children, before any credit (school account records). */
+    outstanding: d.kids.reduce((a, k) => a + Math.max(0, k.pos.balance), 0),
+    /** Credit the school holds for the family from overpayment; it isn't money held by Shulife. */
+    credit: d.family.credit,
     receipts: d.payments.filter((p) => p.receiptNo).map((p) => ({ number: p.receiptNo!, amount: p.amount, at: p.paidAt, split: p.split, verifyCode: p.verifyCode })),
     plan: d.plan,
     notices: s.notices.slice(0, 4),

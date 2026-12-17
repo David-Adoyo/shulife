@@ -1,0 +1,91 @@
+# Shulife audit against Masterplan v3
+
+Date: 17 December 2026. Scope: the repository on branch `claude/kind-pascal-e3gucs`, the live deployment (Vercel project `shulife`, Supabase project `tvlowbpfdsdlijbepxeu`) and `Shulife_Final_Masterplan_v3.md`.
+
+This is an evolution of the existing application, not a rebuild. The stack (Next.js 15 App Router, TypeScript, Supabase Postgres with RLS, npm workspaces) is sound and stays.
+
+## 1. What exists and works today
+
+| Area | What's built | Evidence |
+|---|---|---|
+| Platform | Multi-school (`org_id` on every row), multi-campus, per-request school resolution, school switcher, Shulife admin console that creates schools and invites directors | Local end-to-end setup test (24 checks), live deploy |
+| Identity | Supabase Auth for staff: email + password, TOTP required for director/head/bursar, invitations, password reset | Live sign-in tested |
+| Roles | director, head, bursar, front office, class teacher (+ sponsor, transport in schema); permissions in app (`can.*`) mirrored by Postgres RLS | `packages/db/test/rls.test.sql` (all pass) |
+| School setup | Six-step saved wizard: details and Paybills, classes and term, fee grid, learner import (families by shared phone, opening balances), term invoicing, callback URLs and go-live | `/setup/` |
+| Finance | Integer-cent append-only ledger, immutable payments and receipts, idempotent M-Pesa callbacks, admission-number/family-code/phone/name matching with review queue (auto only at ≥90 confidence and ≥15 margin), sibling allocation rules, manual cash/cheque receipts, statements and receipt PDFs with QR verification, payment plans, clearance, cash projection | 68 core unit tests, 4 Postgres tests, two-server load test (1,200 payments, none lost) |
+| Data sync | Per-school copy in memory, change counter (`org_versions`) checked on each read, per-school advisory lock for writes | Load test |
+| Parent access | Signed, expiring family link (no password) to a mobile page with balance, children, statement, receipts, plan; WhatsApp BALANCE/SALIO keyword replies for registered numbers | Demo + real school |
+| Messaging jobs | Daily job: fee reminders (dry run until SMS/WhatsApp keys exist), 07:00 director email summary | `/api/jobs/reminders` |
+| Email | Resend module, demo-booking alerts, branded Supabase Auth templates (switch-over waits for DNS) | `docs/RUNBOOK.md` |
+| Mobile | Expo app for director and bursar (summary, review queue, cash receipts with offline queue) | `apps/mobile` |
+| Security | RLS on 57+ tables, service key server-only, audit log table + triggers, secrets in Vercel as sensitive variables, old exposed key revoked | Supabase advisors clean |
+
+## 2. Gaps against v3, by masterplan section
+
+**Communication (§6–7) — the core of v3, and the biggest gap.** Tables for notices, events, consent and an enquiries inbox exist, but the app only shows fictional demo data from memory. Staff cannot publish a real notice, nothing is targeted or stored per family, there is no read/acknowledgement tracking, no calendar, and parents cannot send an enquiry.
+
+**Parent experience (§5).** One long page. Problems found:
+- The **"Pay now" button is misleading**: it shows "We'll send an M-Pesa prompt" but no prompt is sent (no live STK integration; STOP gate 4).
+- Only the first child's statement is shown; there is no per-child view.
+- Family balance mixes outstanding amounts and credit; credit isn't shown separately (§10.3).
+- Every family sees the same demo notices; "Demo data" is printed in the footer for real schools.
+- No navigation, no calendar, no enquiries, no document list.
+- Parents have no account: access is a signed family link. This works and is kept, but v3 §5.1 asks for verified parent accounts linked child by child with school approval (see §4, decisions).
+
+**Academics (§8)** — not built: subjects, assessments, results, report cards, attendance, publication workflow.
+
+**Document Intelligence (§9)** — not built. The CSV learner importer and the payment matcher are reusable pieces (admission-number-first, fuzzy names as suggestions only).
+
+**Finance (§10)** — largely done. Missing: maker-checker approval for adjustments/credit transfers/refunds (the `adjustments` table and its approval trigger exist; no UI), carry-forward of opening-balance credits onto invoices, parent-visible "awaiting review" status for their own unmatched payments, bank-statement import UI.
+
+**Notifications (§11)** — in-app notification centre missing; SMS/WhatsApp adapters exist but are dry-run.
+
+**Reports (§13)** — collection reports exist; communication and academic reports missing.
+
+**Roles (§3)** — no Academic/Teacher-with-subjects, no Finance approver distinct from bursar, no Communications role distinct from front office. Restricted contacts (§3.7) not modelled.
+
+## 3. Risks
+
+| Risk | Severity | Mitigation |
+|---|---|---|
+| Misleading "Pay now" on the parent page | High (trust, §10.10) | Remove now; show Paybill instructions only until a live STK integration is approved |
+| Parent link is a bearer token: anyone holding it sees the family | Medium | Links expire (30 days), are signed, and show only that family. Next: parent accounts with OTP (needs SMS provider: STOP gate 9 for testing) |
+| Demo notices/events shown to real families | Medium | Show only data stored for the family's school |
+| In-memory per-school copy on each server | Low–medium | Version check per read; fine to thousands of learners; revisit beyond that |
+| Supabase auth email limited to a few per hour until shulife.co.ke DNS | Medium (onboarding) | Add DNS records; script ready |
+| No backups/restore drill documented for Supabase | Medium | Phase 7 item; Supabase daily backups exist on paid plans only |
+
+## 4. Decisions that need the owner (STOP gates)
+
+1. **Parent accounts** (§5.1, STOP gate 8): introduce phone/email-verified parent accounts with school-approved child links, alongside the existing links. Recommended, after an SMS provider is chosen.
+2. **SMS/WhatsApp provider and sending to real parents** (STOP gate 9): communications are built in-app first; nothing is sent by SMS/WhatsApp until approved.
+3. **OCR / AI extraction provider** for scanned PDFs (STOP gate 10): Document Intelligence starts with Excel/CSV and text-based files processed on our own servers.
+4. **Live M-Pesa STK push** (STOP gate 4): needs the school's Daraja credentials.
+5. **Pricing and module packaging** (§17, STOP gate 13): unchanged; no prices published.
+
+## 5. Delivery plan
+
+Each increment keeps every existing journey working and is tested before the next starts.
+
+| # | Increment | Masterplan | Acceptance |
+|---|---|---|---|
+| 1 | **Communication centre and Family Hub** — notices with audience, priority, schedule, expiry, acknowledgement/response; per-family recipient records with read and acknowledged times; calendar and events with RSVP; parent enquiries routed to staff; parent hub with Home, Updates, Calendar, Children, Fees, Enquiries in EN/SW; remove the fake Pay button; per-child statements with credit shown separately | §5, §6, §7, §10.3, §10.10 | A family sees only notices addressed to it; reading ≠ delivery; acknowledgements recorded per family; staff see counts per notice; enquiries round-trip |
+| 2 | **Academics** — subjects, assessments per term, marks entry and CSV import, draft → approved → published, withdrawal; parent view of published results only; attendance (opt-in) | §8 | Drafts never visible to parents (tested by URL manipulation) |
+| 3 | **Document Intelligence** — Excel/CSV/text-PDF/DOCX ingestion, admission-number-first matching, fuzzy suggestions, exception queue, corrections with history, approval, per-learner generated records, distribution and revocation, full audit | §9 | No parent can reach the source file or another learner's row |
+| 4 | **Finance controls** — maker-checker adjustments, credit carry-forward/transfer/refund requests, parent "payment under review" status, bank statement import | §10.6–10.9 | Nobody approves their own request; balances reconcile to ledger |
+| 5 | **Parent accounts and notifications** — verified parent sign-in, child linking with school approval, in-app notification centre, SMS/WhatsApp/email delivery with status (after approvals) | §5.1, §11 | STOP gates 8–9 approved first |
+| 6 | **Reports, roles, hardening** — communication/academic reports, finer roles (communications, finance approver, academic), restricted contacts, backups, monitoring | §3, §13, §15, Phase 7 | Role matrix tests |
+
+Progress against this plan is recorded at the end of this file.
+
+## 6. Progress log
+
+- 17 Dec 2026 — Audit written. Increment 1 started.
+- 17 Dec 2026 — **Increment 1 delivered** (communication centre and Family Hub):
+  - Migration 0010: notice lifecycle (draft, awaiting approval, published, scheduled, archived, withdrawn), priority, type, acknowledgement and question; `notice_recipients` (one row per family, with opened/acknowledged/answer times); events with time, place, audience and RSVP (`event_recipients`); enquiries with subject, category and status. Audiences are resolved to families when published and stored.
+  - Staff: Notices (audience picker with live family count, confirmation for whole-school/urgent, drafts, scheduling, expiry, class-teacher notices need someone else's approval, archive and withdraw with reason), notice page with per-family opened/acknowledged/answer, Calendar, Enquiries queue with replies. Notices and events are audited.
+  - Parents: Family Hub with Home (needs your attention, children, fees summary, coming up, latest), Updates (open, acknowledge, answer), Calendar (RSVP), Fees (per-child balances, credit shown separately, how to pay, per-child statements with line types, receipts), Ask the school. English and Kiswahili.
+  - Removed the misleading "Pay now" button (no M-Pesa prompt was ever sent).
+  - Fixed: a new school's opening balances were left off parents' statements (setup recorded them with the ledger kind reserved for term close).
+  - Tests: 5 new database tests (targeting, drafts/scheduled/withdrawn hidden, self-approval refused, RSVP and enquiry privacy), 2 statement tests, browser test of the whole staff-to-parent loop including address tampering (19 of 20 checks; the 20th was a test timing issue, verified by hand), offline demo regression suite unchanged.
+  - Not yet: SMS/WhatsApp/email alerts for notices (STOP gate 9), attachments, parent accounts (STOP gate 8), staff family timeline, communication reports.

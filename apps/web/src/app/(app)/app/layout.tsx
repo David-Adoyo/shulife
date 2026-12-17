@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { school } from "@/lib/db";
+import { getPool, school, withDb } from "@/lib/db";
+import { commsCounts } from "@shulife/db";
 import { reviewQueue, currentTerm } from "@shulife/demo";
 import { Mark } from "@/components/brand";
 import { Icon } from "@/components/icons";
@@ -22,6 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     return <NotReady name={s.org.name} />;
   }
   const term = currentTerm(s);
+  const comms = getPool() ? await withDb((c) => commsCounts(c, s.org.id)) : null;
   const shortName = (n: string) => n.replace(`${s.org.name}, `, "").replace(`${s.org.name} `, "");
   const queue = reviewQueue(s).length;
   const money = can.seeMoney(session.role);
@@ -31,7 +33,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/app/payments/", label: "Payments", icon: Icon.Receipt, show: money },
     { href: "/app/review/", label: "Review queue", icon: Icon.Match, show: can.review(session.role), badge: queue },
     { href: "/app/fees/", label: "Fees", icon: Icon.Book, show: money },
-    { href: "/app/notices/", label: "Notices", icon: Icon.Bell, show: can.sendNotice(session.role) },
+    { href: "/app/notices/", label: "Notices", icon: Icon.Bell, show: can.sendNotice(session.role), badge: comms && can.approveNotice(session.role) ? comms.awaitingApproval : 0 },
+    { href: "/app/calendar/", label: "Calendar", icon: Icon.Calendar, show: Boolean(comms) },
+    { href: "/app/enquiries/", label: "Enquiries", icon: Icon.Chat, show: Boolean(comms) && can.enquiries(session.role), badge: comms?.openEnquiries ?? 0 },
     { href: "/app/clearance/", label: "Clearance", icon: Icon.Shield, show: true },
     { href: "/app/reports/", label: "Reports", icon: Icon.Calendar, show: can.reports(session.role) },
     { href: "/app/team/", label: "Team", icon: Icon.Users, show: session.role === "director" },
