@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type pg from "pg";
-import { buildInvoice, gradeLevel, gradeName, hashMsisdn, invoiceNumber, KENYA_GRADES, priorityFor, type ImportRow } from "@shulife/core";
-import { SALT, type School } from "@shulife/demo";
+import { allocatePayment, buildInvoice, gradeLevel, gradeName, hashMsisdn, invoiceNumber, KENYA_GRADES, priorityFor, type ImportRow } from "@shulife/core";
+import { childBalances, SALT, type School } from "@shulife/demo";
 import { uid } from "./store";
 
 /**
@@ -228,6 +228,9 @@ export async function invoiceTerm(db: Db, s: School, actor: string) {
     let count = 0;
     let total = 0;
     const credits = new Map<string, number>();
+    // New open lines per learner (net per fee item), so family credit can be applied to them below.
+    const newLines = new Map<string, { lineId: string; feeItemId: string; feeItemName: string; priority: number; termKey: string; outstanding: number }[]>();
+    const touched = new Set<string>();
 
     const byFamily = new Map<string, typeof s.learners>();
     for (const l of s.learners.filter((x) => x.status === "active")) byFamily.set(l.familyId, [...(byFamily.get(l.familyId) ?? []), l]);
@@ -262,15 +265,52 @@ export async function invoiceTerm(db: Db, s: School, actor: string) {
             [uid("le", `${id}:${line.key}`), org, l.id, term.id, line.kind === "charge" ? "invoice_line" : "discount", line.description, line.amount, number, posted],
           );
         }
+        const nets = new Map<string, number>();
+        for (const line of inv.lines) if (line.feeItemId) nets.set(line.feeItemId, (nets.get(line.feeItemId) ?? 0) + line.amount);
+        const open = [];
+        for (const line of inv.lines) {
+          if (line.kind !== "charge" || !line.feeItemId || !nets.has(line.feeItemId)) continue;
+          const net = nets.get(line.feeItemId)!;
+          nets.delete(line.feeItemId);
+          if (net <= 0) continue;
+          const item = line.feeItemCode === "arrears" ? arrears : s.feeItems.find((f) => f.id === line.feeItemId)!;
+          open.push({ lineId: uid("line", `${id}:${line.feeItemCode}`), feeItemId: line.feeItemId, feeItemName: item.name, priority: item.priority, termKey: term.key, outstanding: net });
+        }
+        newLines.set(l.id, open);
+        touched.add(l.familyId);
         count++;
         total += inv.total;
       }
     }
-    for (const [familyId, credit] of credits) await db.query(`update families set credit_cents = credit_cents + $2 where id = $1`, [familyId, credit]);
+    // Family credit (opening credits from the school's records, and earlier overpayments) is applied
+    // to the new charges automatically (§7.4), each with its own "Credit applied" ledger line.
+    let creditApplied = 0;
+    for (const familyId of new Set([...touched, ...credits.keys()])) {
+      const available = (s.families.find((f) => f.id === familyId)?.credit ?? 0) + (credits.get(familyId) ?? 0);
+      let used = 0;
+      if (available > 0) {
+        const children = childBalances(s, familyId).map((c) => ({ ...c, lines: [...c.lines, ...(newLines.get(c.learnerId) ?? [])] }));
+        const owed = children.reduce((a, c) => a + c.lines.reduce((x, y) => x + y.outstanding, 0), 0);
+        used = Math.min(available, owed);
+        if (used > 0) {
+          const alloc = allocatePayment({ amount: used, rule: s.org.allocationRule, children });
+          const names = new Map(children.flatMap((c) => c.lines.map((x) => [x.lineId, x.feeItemName] as const)));
+          for (const line of alloc.lines) {
+            await db.query(
+              `insert into ledger_entries (id, org_id, learner_id, term_id, kind, description, amount_cents, ref, source_id, created_at, created_by) values ($1,$2,$3,$4,'credit_applied',$5,$6,'CREDIT',$7,$8,$9)`,
+              [randomUUID(), org, line.learnerId, term.id, `Credit applied: ${names.get(line.lineId) ?? "fees"}`, -line.amount, line.lineId, posted, actor],
+            );
+          }
+          creditApplied += used;
+        }
+      }
+      const delta = (credits.get(familyId) ?? 0) - used;
+      if (delta) await db.query(`update families set credit_cents = credit_cents + $2 where id = $1 and org_id = $3`, [familyId, delta, org]);
+    }
     if (structure.status !== "published") await db.query(`update fee_structures set status = 'published', published_at = now() where id = $1`, [structure.id]);
     await mark(db, org, "invoices");
-    await audit(db, org, actor, "setup.invoices", { invoices: count, total });
-    return { count, total };
+    await audit(db, org, actor, "setup.invoices", { invoices: count, total, creditApplied });
+    return { count, total, creditApplied };
   });
 }
 

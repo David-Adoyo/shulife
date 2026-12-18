@@ -82,6 +82,10 @@ d("Finance controls", () => {
 
   it("checks credit again at approval, refunds only through the school, and applies credit only when approved", async () => {
     let s = await load();
+    // Opening credit is applied at invoicing; give the family a fresh credit (as an overpayment would).
+    expect(fam(s, "52").credit).toBe(0);
+    await c.query(`update families set credit_cents = 200000 where id = $1`, [fam(s, "52").id]);
+    s = await load();
     const f = fam(s, "52");
     expect(f.credit).toBe(200_000);
     const refund = await requestFinance(c, s, BURSAR, { kind: "refund", amount: 150_000, reason: "Family leaving after term 1", familyId: f.id });

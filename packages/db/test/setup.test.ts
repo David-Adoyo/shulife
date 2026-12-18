@@ -35,11 +35,20 @@ d("Real school setup and statements", () => {
     expect(termPosition(s, owe.id).balance).toBe(st.balance);
   });
 
-  it("keeps a credit as the family's credit, not a negative fee", async () => {
-    const s = await loadSchool(c, org, { today: new Date().toISOString() });
+  it("applies an opening credit to the new term's invoice, once", async () => {
+    let s = await loadSchool(c, org, { today: new Date().toISOString() });
     const cred = s.learners.find((l) => l.admissionNumber === "12")!;
     const fam = s.families.find((f) => f.id === cred.familyId)!;
-    expect(fam.credit).toBe(200_000);
+    expect(fam.credit).toBe(0);
     expect(familyBalance(s, fam.id)).toBe(2_500_000 - 200_000);
+    const st = buildStatement(s.ledger, cred.id);
+    expect(st.sections.flatMap((x) => x.lines).some((l) => l.description === "Credit applied: Tuition" && l.amount === -200_000)).toBe(true);
+    expect(st.balance).toBe(2_300_000);
+    expect(termPosition(s, cred.id).balance).toBe(st.balance);
+    // Running the invoicing again neither re-invoices nor applies the credit twice.
+    await invoiceTerm(c, s, ACTOR);
+    s = await loadSchool(c, org, { today: new Date().toISOString() });
+    expect(familyBalance(s, fam.id)).toBe(2_300_000);
+    expect(buildStatement(s.ledger, cred.id).balance).toBe(2_300_000);
   });
 });

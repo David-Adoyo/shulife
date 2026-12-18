@@ -46,6 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/app/attendance/", label: "Attendance", icon: Icon.Check, show: Boolean(modules?.attendance) && can.attendance(session.role) },
     { href: "/app/clearance/", label: "Clearance", icon: Icon.Shield, show: true },
     { href: "/app/reports/", label: "Reports", icon: Icon.Calendar, show: can.reports(session.role) },
+    { href: "/app/term/", label: "Close the term", icon: Icon.Calendar, show: session.role === "director" && !s.org.isDemo },
     { href: "/app/team/", label: "Team", icon: Icon.Users, show: session.role === "director" },
     { href: s.org.isDemo ? "/app/onboarding/" : "/setup/", label: "Set-up", icon: Icon.Sparkle, show: can.settings(session.role) },
   ].filter((n) => n.show);

@@ -146,7 +146,7 @@ export async function parentLinks(db: Db, userId: string): Promise<ParentLinkVie
   const kids = approved.length
     ? (await db.query(
         `select l.id, l.family_id, l.first_name || ' ' || l.last_name as name, g.display_name as grade from learners l
-           left join enrolments e on e.learner_id = l.id left join streams s on s.id = e.stream_id left join grades g on g.id = s.grade_id
+           left join enrolments e on e.learner_id = l.id and e.term_id = (select t.id from terms t where t.org_id = l.org_id and t.status = 'open' order by t.opens_on desc limit 1) left join streams s on s.id = e.stream_id left join grades g on g.id = s.grade_id
           where l.family_id = any($1) and l.status = 'active' and l.archived_at is null order by l.first_name`,
         [approved],
       )).rows

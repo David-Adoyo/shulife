@@ -167,7 +167,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<Re
                 <Stat label="Already invoiced" value={term ? s.invoices.filter((i) => i.termId === term.id).length : 0} />
                 <Stat label="Fee items" value={s.feeItems.filter((f) => f.code !== "arrears").length} />
               </dl>
-              <p className="text-sm text-ink-600">Opening balances from your import are added as “Balance brought forward” and paid off first. Families in credit keep it as credit. After invoicing, this term’s fee structure is locked.</p>
+              <p className="text-sm text-ink-600">Opening balances from your import are added as “Balance brought forward” and paid off first. A family’s credit is taken off their new fees automatically, with its own line on the statement. After invoicing, this term’s fee structure is locked.</p>
               <Save>Create invoices</Save>
             </form>
           )}
