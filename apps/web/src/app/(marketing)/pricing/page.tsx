@@ -9,17 +9,19 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Simple pricing per enrolled learner per term. Free until your first payment is matched automatically. Payment matching and receipts never stop.",
+  description: "One price per enrolled learner per term, with communication, calendar, academics, learner documents and fees all included. Free until your first payment is matched automatically.",
 };
 
 const included = [
-  "Automatic M-Pesa and bank matching",
-  "Sibling splits and instant receipts",
-  "Fee structures, invoices and statements",
-  "Payment plans, Ratiba and reminders",
-  "WhatsApp balance, notices and consent",
-  "Director’s dashboard and reports",
-  "English and Kiswahili for parents",
+  "Notices with read confirmations and replies",
+  "School calendar with Yes, No or Maybe replies",
+  "Questions from parents in one queue",
+  "Results, approvals and the daily register",
+  "Private learner documents from your own files",
+  "Automatic M-Pesa and bank matching, sibling splits and receipts",
+  "Approvals for every money change",
+  "Family page for parents, in English and Kiswahili",
+  "Director’s dashboard and audit trail",
   "Help with set-up and import",
 ];
 
@@ -41,7 +43,7 @@ export default function PricingPage() {
             One price per learner, per term
           </>
         }
-        intro="Everything is included in that price. You don’t pay anything until Shulife has matched your first payment automatically."
+        intro="Every part of Shulife is included: communication, calendar, academics, learner documents and fees. You don’t pay anything until Shulife has matched your first payment automatically."
         actions={
           <>
             <Button href="/book-demo/" arrow>
@@ -85,7 +87,7 @@ export default function PricingPage() {
             <Icon.Shield className="size-12 text-gold-300" />
             <div>
               <h3 className="font-display text-2xl">If your subscription lapses, parents aren’t affected.</h3>
-              <p className="mt-2 text-cream-100/80">After a grace period your staff accounts become read-only, but payments are still matched, receipts still go out and parents can still check balances.</p>
+              <p className="mt-2 text-cream-100/80">After a grace period your staff accounts become read-only, but parents keep their family page, payments are still matched and receipts still go out.</p>
             </div>
           </Reveal>
         </Container>

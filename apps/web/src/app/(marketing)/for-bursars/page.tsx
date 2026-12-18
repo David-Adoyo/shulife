@@ -8,7 +8,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "For bursars",
-  description: "Automatic M-Pesa matching for school bursars, with a review queue for the payments it can’t place, sibling splits, cash and cheque receipts, daily cash-up and term reports.",
+  description: "Automatic M-Pesa and bank matching for school bursars, with a review queue, sibling splits, receipts, bank statement import, missing-payment reports from parents and two-person approval for every money change.",
 };
 
 const signals = [
@@ -208,7 +208,7 @@ export default function ForBursarsPage() {
             eyebrow="Cash, cheques and banking"
             title="Cash, cheques and bank deposits in the same ledger"
             body="Record cash, cheques and bank slips with a photo in seconds. Import bank statements so Paybill payments to your bank go through the same matching. Close each day with a cash-up report and match it to your banking."
-            points={["Manual receipts with slip photos, all audited", "Bank statement import (CSV)", "Unbanked cash alerts after the days you choose", "Closed days can only be changed with an approved adjustment"]}
+            points={["Manual receipts with slip photos, all audited", "Bank statement import from Excel or CSV, never imported twice", "Unbanked cash alerts after the days you choose", "Closed days can only be changed with an approved adjustment"]}
             visual={<CashUp />}
           />
         </Container>
@@ -216,7 +216,7 @@ export default function ForBursarsPage() {
 
       <section className="py-24 sm:py-32">
         <Container>
-          <SectionHeading eyebrow="The rest of the term" title="Invoicing, closing the term and reports" />
+          <SectionHeading eyebrow="The rest of the term" title="Invoicing, approvals and reports" intro="Fees are one part of Shulife. The notices, calendar and results the rest of the school sends sit on the same family page, so parents find their statement next to everything else." />
           <div className="mt-14">
             <FeatureGrid
               cols={3}
@@ -225,6 +225,8 @@ export default function ForBursarsPage() {
                 { t: "Invoice the whole school", d: "Preview first, then invoice every learner with their optional items, discounts and sponsors applied.", icon: Icon.Receipt },
                 { t: "Term close", d: "Lock the term and carry every balance forward with full history.", icon: Icon.Calendar },
                 { t: "One-click reports", d: "Collection by grade and stream, fee items, plans, waivers, cash-up and banking.", icon: Icon.Book },
+                { t: "Two people for money changes", d: "Waivers, credits, extra charges, refunds and moved payments are requested by one person and approved by another.", icon: Icon.Shield },
+                { t: "“My payment isn’t showing”", d: "Parents report a missing payment from their page. You see what Shulife found and close it with a note they can read.", icon: Icon.Inbox },
                 { t: "Never edit, always adjust", d: "Payments and ledger entries are permanent. Corrections are new, approved entries.", icon: Icon.Lock },
                 { t: "Fee items and voteheads", d: "Use the names your school already uses, with your own allocation priority.", icon: Icon.Split },
               ]}
@@ -235,7 +237,7 @@ export default function ForBursarsPage() {
             <Checklist
               tone="dark"
               className="mt-6"
-              items={["Matching M-Pesa messages to admission numbers by hand", "Writing receipt books at the window", "Building invoices from scratch in Excel every term", "Answering “what’s my balance?” calls all day"]}
+              items={["Matching M-Pesa messages to admission numbers by hand", "Writing receipt books at the window", "Building invoices from scratch in Excel every term", "Answering “what’s my balance?” and “did you get my payment?” calls all day"]}
             />
           </Reveal>
         </Container>

@@ -1,10 +1,9 @@
 import { Hero } from "@/components/hero";
 import { SiblingDemo } from "@/components/sibling-demo";
 import { ConnectTabs } from "@/components/connect-tabs";
-import { Calculator } from "@/components/calculator";
 import { Container, DotLink, Intro, Panel } from "@/components/ui";
 import { CornerDot, CtaBand, DashboardMock, FaqJsonLd, FaqList, FeatureGrid, Photo } from "@/components/shared";
-import { faqSchools, pillars, securityPromises } from "@/components/content";
+import { faqSchools, securityPromises } from "@/components/content";
 import { NoApp } from "@/components/blocks";
 
 export default function Home() {
@@ -12,15 +11,13 @@ export default function Home() {
     <>
       <Hero />
       <TermStory />
-      <EachPayment />
-      <Matching />
+      <EachNotice />
+      <Modules />
       <ForTeams />
       <Parents />
-      <Plans />
+      <Fees />
       <Directors />
-      <Pillars />
       <Security />
-      <Pricing />
       <NoApp />
       <Faq />
       <CtaBand />
@@ -31,30 +28,35 @@ export default function Home() {
 const section = "scroll-mt-24 pt-24 sm:pt-32";
 const label = "font-mono text-[0.72rem] uppercase tracking-[0.06em]";
 
-/* ---------- The first fortnight of term ---------- */
+/* ---------- How it is today ---------- */
 function TermStory() {
   const people = [
     {
-      who: "Bursar",
-      now: "Spends the first two weeks of term reading M-Pesa statements line by line and writing admission numbers into Excel.",
-      then: "Opens a review queue of the dozen or so payments Shulife couldn’t place and clears them before lunch.",
+      who: "Head teacher",
+      now: "Sends a notice to the parents’ WhatsApp group and finds out at the meeting that half of them never saw it.",
+      then: "Sends it to the classes it concerns and sees who has read and confirmed it, and who to follow up.",
     },
     {
-      who: "Front office",
-      now: "Fields “whose fees is this?” when a grandmother pays from her own phone with “FEES” as the account.",
-      then: "Shulife remembers that number belongs to the family, so next time the payment goes straight through.",
+      who: "Class teacher",
+      now: "Writes results into a book, prints slips and hopes they reach home folded inside an exercise book.",
+      then: "Enters marks once. After the head approves, each parent sees their own child’s results on their phone.",
+    },
+    {
+      who: "Bursar",
+      now: "Spends the first two weeks of term matching M-Pesa statements line by line, then answers “did you get my payment?” calls.",
+      then: "Clears the dozen or so payments Shulife couldn’t place before lunch. Receipts have already gone out.",
     },
     {
       who: "Parent",
-      now: "Is told “we haven’t seen your payment” and has to dig out the M-Pesa message to prove it.",
-      then: "Gets a numbered receipt within seconds and can ask for a statement on WhatsApp at any time.",
+      now: "Checks three WhatsApp groups, a paper diary and an M-Pesa inbox, and still phones the office to ask about Friday.",
+      then: "Opens one page: notices, dates, results, attendance and fees for all their children, and asks the school directly.",
     },
   ];
   return (
     <section className={section}>
       <Container>
-        <Intro title="The first fortnight of term is mostly paperwork" link={{ href: "/how-it-works/", label: "See how it works" }}>
-          Parents pay into your Paybill the way they always have. The work comes afterwards: working out whose payment is whose, splitting it between children and writing receipts.
+        <Intro title="A school’s conversation with its families is scattered" link={{ href: "/how-it-works/", label: "See how it works" }}>
+          Notices in group chats, results on paper, dates on a printed calendar and fees in M-Pesa messages. Shulife brings them into one dependable place for each family.
         </Intro>
         <div className="mt-16 divide-y divide-navy-900/10 border-y border-navy-900/10">
           {people.map((p) => (
@@ -76,20 +78,20 @@ function TermStory() {
   );
 }
 
-/* ---------- What happens to each payment: stacked circles ---------- */
-function EachPayment() {
+/* ---------- From the school to the family: stacked circles ---------- */
+function EachNotice() {
   const steps = [
-    { t: "Reads the reference", d: "“2041”, “adm 2041 gr8”, a child’s name or just “FEES”.", tone: "bg-gold-200" },
-    { t: "Finds the family", d: "Admission number, family code, guardian’s phone or a number that has paid before.", tone: "bg-cream-100" },
-    { t: "Splits between siblings", d: "Using the rule your school chose: oldest first, equal shares or by balance.", tone: "bg-cream-100" },
-    { t: "Sends the receipt", d: "A numbered receipt by SMS or WhatsApp, usually within seconds.", tone: "bg-gold-200" },
+    { t: "The school writes once", d: "A notice, a date, approved results or a class sheet, in English and Kiswahili.", tone: "bg-gold-200" },
+    { t: "The right families receive it", d: "A class, a grade, a bus route, boarders, or one learner’s parents only.", tone: "bg-cream-100" },
+    { t: "Parents read and reply", d: "“I have read this”, Yes, No or Maybe, an answer to your question, or a question of their own.", tone: "bg-cream-100" },
+    { t: "It stays on record", d: "Who read what, who replied, who approved it and when, for every family.", tone: "bg-gold-200" },
   ];
   return (
     <section id="how-it-works" className={section}>
       <Panel className="bg-cream-200">
         <div className="px-5 pt-14 sm:px-10 sm:pt-20 lg:px-16">
-          <Intro eyebrow="What happens to each payment" title="Setting up takes an afternoon. After that, payments look after themselves." link={{ href: "/how-it-works/", label: "Full walkthrough" }}>
-            You keep your school system, your Paybill and your bank. Send us your learner list in Excel and last term’s fee structure, and we’ll do the import with you.
+          <Intro eyebrow="How it works" title="Everything the school shares, delivered to the families it concerns" link={{ href: "/how-it-works/", label: "Full walkthrough" }}>
+            You keep your Paybill, your bank and any other system you use. Send us your learner and parent lists in Excel, and we’ll set up your classes, staff and families with you in an afternoon.
           </Intro>
         </div>
         <ol className="grid grid-cols-1 justify-items-center gap-3 px-5 pb-14 pt-14 sm:grid-cols-2 sm:px-10 sm:pb-20 lg:px-16 xl:grid-cols-4 xl:gap-0">
@@ -107,23 +109,59 @@ function EachPayment() {
       </Panel>
 
       <div className="mx-auto mt-20 w-full max-w-[1000px] px-5 sm:mt-28 sm:px-8">
-        <a href="/for-bursars/#matching" className="group flex min-h-20 items-center justify-center gap-4 rounded-[14px] bg-gold-200 px-6 py-4 text-center text-navy-950 transition hover:bg-gold-300">
+        <a href="/features/" className="group flex min-h-20 items-center justify-center gap-4 rounded-[14px] bg-gold-200 px-6 py-4 text-center text-navy-950 transition hover:bg-gold-300">
           <span aria-hidden className="size-3 shrink-0 rounded-full bg-navy-900 transition-transform group-hover:scale-150" />
-          <span className="font-display text-xl sm:text-2xl">What happens when Shulife isn’t sure</span>
+          <span className="font-display text-xl sm:text-2xl">See everything Shulife does</span>
         </a>
       </div>
     </section>
   );
 }
 
-/* ---------- Matching + sibling demo ---------- */
-function Matching() {
+/* ---------- The parts of Shulife: notched cards ---------- */
+function Modules() {
+  const cards = [
+    { k: "Communication", tag: "Notices", t: "Notices that reach the right families", d: "Choose the classes, routes or campus. Parents confirm they’ve read it or answer your question, and you see who hasn’t opened it.", href: "/features/#communication" },
+    { k: "Calendar and questions", tag: "Replies", t: "Dates, RSVPs and questions in one place", d: "Families see only the dates that concern them, reply Yes, No or Maybe, and send questions to one queue your staff answer.", href: "/features/#calendar" },
+    { k: "Academics", tag: "Results", t: "Results approved before parents see them", d: "Teachers enter marks and take the daily register. The head approves and publishes. Corrections keep the old mark on record.", href: "/features/#academics" },
+    { k: "Learner documents", tag: "Private", t: "One class sheet in, one record per family out", d: "Upload the Excel, Word or PDF results list you already have. Each family receives only their own child’s row, after a staff check.", href: "/features/#documents" },
+    { k: "Fees", tag: "M-Pesa and bank", t: "Payments matched to the right child", d: "Matched, split between siblings and receipted. Money changes need two people, and parents can report a payment that isn’t showing.", href: "/features/#fees" },
+  ];
+  return (
+    <section id="platform" className={section}>
+      <Container>
+        <Intro eyebrow="The platform" title="Five parts, one family page" link={{ href: "/features/", label: "All features" }}>
+          Use them together or switch on what you need. Each family sees everything for all their children in one place, in English or Kiswahili.
+        </Intro>
+      </Container>
+      <div className="mx-auto mt-14 grid w-full max-w-[1520px] gap-5 px-3 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
+        {cards.map((c) => (
+          <a key={c.k} href={c.href} className="group relative flex min-h-[340px] flex-col rounded-[22px] bg-cream-100 p-7 pb-24 transition hover:bg-cream-200 sm:rounded-[30px] sm:p-8 sm:pb-24">
+            <p className={`${label} text-ink-400`}>{c.k}</p>
+            <span className="mt-6 self-start rounded-full bg-cream-200 px-4 py-1.5 font-mono text-[0.72rem] uppercase tracking-[0.04em] text-navy-900 group-hover:bg-cream-50">{c.tag}</span>
+            <h3 className="mt-4 font-display text-[1.6rem] leading-[1.15] text-navy-900">{c.t}</h3>
+            <p className="mt-3 leading-relaxed text-ink-600">{c.d}</p>
+            <CornerDot size="sm" />
+          </a>
+        ))}
+        <a href="/book-demo/" className="group relative flex min-h-[340px] flex-col justify-end rounded-[22px] bg-gold-200 p-7 sm:rounded-[30px] sm:p-8">
+          <span aria-hidden className="absolute right-8 top-8 size-3 rounded-full bg-navy-900 transition-transform group-hover:scale-150" />
+          <p className="font-display text-[1.9rem] leading-[1.12] text-navy-950">See it set up with your own classes on a demo call</p>
+          <p className="mt-4 font-mono text-[0.78rem] uppercase tracking-[0.04em] text-navy-900 underline underline-offset-[5px]">Book a demo</p>
+        </a>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Fees: matching + sibling demo ---------- */
+function Fees() {
   return (
     <section id="collect" className={section}>
       <Panel className="bg-cream-100 pb-14 sm:pb-20">
         <div className="px-5 pt-14 sm:px-10 sm:pt-20 lg:px-16">
-          <Intro eyebrow="Matching" title="Parents rarely type the account number right" link={{ href: "/for-bursars/#matching", label: "How matching works" }}>
-            Shulife checks each payment against everything it knows about your families. When it’s sure, the payment is applied and receipted. When it isn’t, it goes to the bursar with its best three guesses.
+          <Intro eyebrow="Fees" title="Payments matched to the right child, even with the wrong account number" link={{ href: "/for-bursars/#matching", label: "How matching works" }}>
+            Parents keep paying into your Paybill or bank. Shulife reads each payment, finds the family, shares it between siblings and sends a numbered receipt. Your bursar only sees the few it can’t place, with its best three guesses. The statement sits on the same family page as everything else.
           </Intro>
         </div>
       </Panel>
@@ -151,16 +189,17 @@ function ForTeams() {
         <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/45 to-navy-950/10" />
         <div className="relative flex min-h-[inherit] flex-col justify-end px-6 pb-8 pt-40 sm:px-12 sm:pb-10 lg:px-24">
           <div className="max-w-xl">
-            <h2 className="font-display text-[2.2rem] leading-[1.08] text-gold-200 sm:text-5xl">Built for the people who run the fees office</h2>
-            <p className="mt-5 text-lg leading-relaxed text-gold-200/90">Directors see where the term stands without asking. Bursars stop matching statements by hand. Parents get receipts and balances without calling the office.</p>
+            <h2 className="font-display text-[2.2rem] leading-[1.08] text-gold-200 sm:text-5xl">Built for everyone a school works with</h2>
+            <p className="mt-5 text-lg leading-relaxed text-gold-200/90">Leaders approve what goes out and see the whole school. Teachers enter marks and take the register. Bursars stop matching statements by hand. Parents find everything about their children in one place.</p>
             <a href="/features/" className="group mt-7 inline-flex h-11 items-center gap-3 rounded-full bg-cream-50 px-5 text-[0.95rem] font-medium text-navy-900">
               <span aria-hidden className="size-2.5 rounded-full bg-navy-900 transition-transform group-hover:scale-150" />
               All features
             </a>
           </div>
-          <div className="mt-14 grid gap-3 sm:grid-cols-3 lg:mt-20">
+          <div className="mt-14 grid gap-3 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4">
             {[
               ["For directors", "/for-directors/"],
+              ["For teachers", "/for-teachers/"],
               ["For bursars", "/for-bursars/"],
               ["For parents", "/for-parents/"],
             ].map(([l, h]) => (
@@ -182,8 +221,8 @@ function Parents() {
     <section id="connect" className={section}>
       <Panel className="bg-navy-900 pb-16 text-cream-50 sm:pb-20">
         <div className="px-5 pt-14 sm:px-10 sm:pt-20 lg:px-16">
-          <Intro tone="dark" eyebrow="Parents" title={<span className="text-gold-200">What parents get on their phone</span>} link={{ href: "/for-parents/", label: "Help for parents" }}>
-            Receipts, balances and school notices by SMS or WhatsApp, in English or Kiswahili. Fewer phone calls to the office, and fewer arguments about what was paid.
+          <Intro tone="dark" eyebrow="Parents" title={<span className="text-gold-200">What parents see on their phone</span>} link={{ href: "/for-parents/", label: "Help for parents" }}>
+            Notices, results, dates, receipts and balances for all their children, in English or Kiswahili. Fewer phone calls to the office, and nothing about any other family.
           </Intro>
           <div className="mt-14">
             <ConnectTabs />
@@ -194,49 +233,13 @@ function Parents() {
   );
 }
 
-/* ---------- Paying over the term: notched cards ---------- */
-function Plans() {
-  const cards = [
-    { k: "Payment plans", tag: "Instalments", t: "Instalments agreed with the school", d: "The parent confirms the plan with a one-time code and gets a reminder two days before each instalment." },
-    { k: "M-PESA Ratiba", tag: "Standing orders", t: "Standing orders, if the parent wants them", d: "Instalments go through automatically on the agreed dates, so nobody has to remember." },
-    { k: "Family code", tag: "Siblings", t: "One payment for all the children", d: "Parents pay once with the family code and Shulife shares it between siblings." },
-    { k: "Before exams and trips", tag: "Clearance", t: "Parents hear first, privately", d: "A week before, families who haven’t cleared get a polite message with the options. Children aren’t sent home to find out." },
-    { k: "Cash, cheque and bank", tag: "Every channel", t: "Not everyone pays by M-Pesa", d: "Receipt cash and cheques at the window, import bank statements and close the day with a cash-up report." },
-  ];
-  return (
-    <section id="plans" className={section}>
-      <Container>
-        <Intro eyebrow="Paying over the term" title="For families who can’t pay it all on day one" link={{ href: "/for-parents/#plans", label: "Payment plans for parents" }}>
-          Late fees are off unless your school turns them on. Reminders go to the parent, never to the child.
-        </Intro>
-      </Container>
-      <div className="mx-auto mt-14 grid w-full max-w-[1520px] gap-5 px-3 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
-        {cards.map((c) => (
-          <article key={c.k} className="relative flex min-h-[340px] flex-col rounded-[22px] bg-cream-100 p-7 pb-24 sm:rounded-[30px] sm:p-8 sm:pb-24">
-            <p className={`${label} text-ink-400`}>{c.k}</p>
-            <span className="mt-6 self-start rounded-full bg-cream-200 px-4 py-1.5 font-mono text-[0.72rem] uppercase tracking-[0.04em] text-navy-900">{c.tag}</span>
-            <h3 className="mt-4 font-display text-[1.6rem] leading-[1.15] text-navy-900">{c.t}</h3>
-            <p className="mt-3 leading-relaxed text-ink-600">{c.d}</p>
-            <CornerDot size="sm" />
-          </article>
-        ))}
-        <a href="/book-demo/" className="group relative flex min-h-[340px] flex-col justify-end rounded-[22px] bg-gold-200 p-7 sm:rounded-[30px] sm:p-8">
-          <span aria-hidden className="absolute right-8 top-8 size-3 rounded-full bg-navy-900 transition-transform group-hover:scale-150" />
-          <p className="font-display text-[1.9rem] leading-[1.12] text-navy-950">Set your school’s rules on a demo call</p>
-          <p className="mt-4 font-mono text-[0.78rem] uppercase tracking-[0.04em] text-navy-900 underline underline-offset-[5px]">Book a demo</p>
-        </a>
-      </div>
-    </section>
-  );
-}
-
 /* ---------- Directors ---------- */
 function Directors() {
   return (
     <section id="grow" className={section}>
       <Container>
-        <Intro eyebrow="Directors" title="Where the term stands, without asking the bursar" link={{ href: "/for-directors/", label: "Shulife for directors" }}>
-          Collection for every grade and stream, what’s due in over the next 30 days, and a log of every manual change.
+        <Intro eyebrow="Directors and heads" title="The whole school on one screen" link={{ href: "/for-directors/", label: "Shulife for directors" }}>
+          What’s waiting for your approval, which notices families haven’t read, open questions from parents, and fee collection for every grade and stream.
         </Intro>
         <div className="mt-14">
           <DashboardMock />
@@ -248,29 +251,11 @@ function Directors() {
         </div>
         <div className="px-2 lg:max-w-xl">
           <p className="font-display text-[1.7rem] leading-[1.25] text-navy-900 sm:text-[2.1rem]">
-            When fees come in on time and every shilling is accounted for, the school can plan: the new classroom, the bus, the teacher you want to keep.
+            When parents know what’s happening and trust what they’re told, they stay with the school, pay on time and recommend it to the family next door.
           </p>
           <DotLink href="/about/" className="mt-8">Why we built Shulife</DotLink>
         </div>
       </div>
-    </section>
-  );
-}
-
-/* ---------- Everything else ---------- */
-function Pillars() {
-  return (
-    <section id="features" className={section}>
-      <Panel className="bg-cream-100">
-        <div className="px-5 py-14 sm:px-10 sm:py-20 lg:px-16">
-          <Intro eyebrow="Also included" title="The rest of the fees office" link={{ href: "/features/", label: "All features" }}>
-            Invoices, fee structures, statements, clearance lists and the day’s cash-up, in the same place as your payments.
-          </Intro>
-          <div className="mt-14">
-            <FeatureGrid items={pillars} />
-          </div>
-        </div>
-      </Panel>
     </section>
   );
 }
@@ -282,7 +267,7 @@ function Security() {
       <Panel className="bg-gold-200">
         <div className="grid items-center gap-10 px-5 py-14 sm:px-10 sm:py-20 lg:grid-cols-2 lg:px-16">
           <div>
-            <p className={`mb-4 ${label} text-navy-800`}>Money and data</p>
+            <p className={`mb-4 ${label} text-navy-800`}>Privacy, money and records</p>
             <h2 className="font-display text-[2.2rem] leading-[1.08] text-navy-950 sm:text-5xl">We never hold your fees</h2>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-navy-900/80">Parents pay the school directly. Safaricom or your bank tells Shulife a payment arrived, and that’s all we see of the money.</p>
             <DotLink href="/security/" className="mt-7">Security details</DotLink>
@@ -298,22 +283,6 @@ function Security() {
       </Panel>
       <Container className="mt-16">
         <FeatureGrid items={securityPromises} />
-      </Container>
-    </section>
-  );
-}
-
-/* ---------- Pricing / calculator ---------- */
-function Pricing() {
-  return (
-    <section id="pricing" className={section}>
-      <Container>
-        <Intro eyebrow="Cost of late fees" title="How much is sitting unpaid at the start of term?" link={{ href: "/pricing/", label: "See pricing" }}>
-          Move the sliders to match your school. Shulife is priced per enrolled learner per term, and you don’t pay anything until the first payment has been matched automatically.
-        </Intro>
-        <div className="mt-14">
-          <Calculator />
-        </div>
       </Container>
     </section>
   );

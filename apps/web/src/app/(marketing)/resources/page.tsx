@@ -7,7 +7,7 @@ import { articles } from "@/lib/articles";
 
 export const metadata: Metadata = {
   title: "Resources",
-  description: "Practical guides for Kenyan school bursars and directors: M-Pesa reconciliation, fee statements and kinder fee collection.",
+  description: "Practical guides for Kenyan school teams: notices parents read, sharing results safely, M-Pesa reconciliation, fee statements and kinder fee collection.",
 };
 
 export default function ResourcesPage() {
@@ -19,10 +19,10 @@ export default function ResourcesPage() {
         eyebrow="Resources"
         title={
           <>
-            Guides for bursars and directors
+            Guides for school teams
           </>
         }
-        intro="Practical notes on fee collection in Kenyan schools. Useful whether or not you use Shulife."
+        intro="Practical notes for heads, teachers and bursars in Kenyan schools: talking to parents, sharing results and collecting fees. Useful whether or not you use Shulife."
       />
 
       <section className="pb-24 sm:pb-32">

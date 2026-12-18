@@ -61,8 +61,8 @@ export function NoApp() {
           <div>
             <p className="font-mono text-[0.75rem] uppercase tracking-[0.06em] text-gold-700">Parents</p>
             <h2 className="mt-3 font-display text-4xl leading-[1.08] text-navy-950 sm:text-5xl">Nothing to install, no password to forget</h2>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-navy-900/80">Parents use M-Pesa, SMS and WhatsApp. For anything more, a link opens a small web page that loads fine on a basic smartphone and a slow connection.</p>
-            <DotLink href="/for-parents/" className="mt-7">Help for parents</DotLink>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-navy-900/80">Parents open their family page from a link in any message from the school, or sign in with the email the school has for them. It loads on a basic smartphone and a slow connection, and the everyday questions also work on WhatsApp.</p>
+            <DotLink href="/for-parents/#hub" className="mt-7">The family page</DotLink>
           </div>
           <div>
             <p className="mb-3 text-sm font-semibold text-navy-900">WhatsApp keywords, in English or Kiswahili:</p>

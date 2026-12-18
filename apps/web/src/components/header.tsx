@@ -10,35 +10,33 @@ type Menu = { id: string; label: string; heading: string; intro: string; columns
 
 const menus: Menu[] = [
   {
-    id: "schools",
-    label: "Schools",
-    heading: "Shulife for schools",
-    intro: "Fees collected, matched and receipted, so your team can get back to running a great school.",
+    id: "platform",
+    label: "Platform",
+    heading: "One place for everything the school shares with families",
+    intro: "Notices, dates, questions, results, attendance, documents and fees. Each family sees only their own children.",
     columns: [
       {
-        title: "Collect fees",
+        title: "Talk to families",
         links: [
-          { label: "Automatic M-Pesa matching", href: "/for-bursars/#matching", note: "Including wrong account numbers" },
-          { label: "Sibling splits", href: "/for-bursars/#siblings", note: "One payment, several children" },
-          { label: "Instant receipts", href: "/features/#collection", note: "Numbered, QR-verifiable" },
-          { label: "Bank, cash and cheque", href: "/for-bursars/#cash" },
+          { label: "Notices and announcements", href: "/features/#communication", note: "To a class, a route or the whole school" },
+          { label: "Calendar and replies", href: "/features/#calendar", note: "Parents answer Yes, No or Maybe" },
+          { label: "Questions from parents", href: "/features/#enquiries", note: "One queue, answered by staff" },
         ],
       },
       {
-        title: "Run the term",
+        title: "Learning",
         links: [
-          { label: "Fee structures and invoices", href: "/features/#billing" },
-          { label: "Payment plans and Ratiba", href: "/features/#parents" },
-          { label: "Kinder clearance", href: "/for-directors/#clearance" },
-          { label: "Director's dashboard", href: "/for-directors/" },
+          { label: "Results and approvals", href: "/features/#academics", note: "Published only after the head approves" },
+          { label: "Daily attendance", href: "/features/#attendance" },
+          { label: "Private learner documents", href: "/features/#documents", note: "One sheet in, one row per family out" },
         ],
       },
       {
-        title: "Who it's for",
+        title: "Fees",
         links: [
-          { label: "Directors and owners", href: "/for-directors/" },
-          { label: "Bursars and accounts", href: "/for-bursars/" },
-          { label: "Front office and teachers", href: "/features/#staff" },
+          { label: "M-Pesa and bank matching", href: "/features/#fees", note: "Including wrong account numbers" },
+          { label: "Sibling splits and receipts", href: "/for-bursars/#siblings" },
+          { label: "Approvals for money changes", href: "/features/#approvals" },
         ],
       },
     ],
@@ -49,38 +47,37 @@ const menus: Menu[] = [
     ],
   },
   {
-    id: "parents",
-    label: "Parents",
-    heading: "Shulife for parents",
-    intro: "No app, no password. Pay with M-Pesa, get a receipt in seconds and check your balance on WhatsApp.",
+    id: "roles",
+    label: "Who it’s for",
+    heading: "Built around the people in a school",
+    intro: "Every role gets its own view, with only the information that role needs.",
     columns: [
       {
-        title: "Pay and track",
+        title: "School leaders",
         links: [
-          { label: "How to pay school fees", href: "/for-parents/#pay", note: "Paybill + admission number" },
-          { label: "Check your balance", href: "/for-parents/#whatsapp", note: "Send BALANCE or SALIO" },
-          { label: "Read your statement", href: "/for-parents/#statement" },
+          { label: "Directors and owners", href: "/for-directors/", note: "The whole school on one screen" },
+          { label: "Head teachers", href: "/for-directors/#academics", note: "Approve notices and results" },
         ],
       },
       {
-        title: "Stay in the loop",
+        title: "Staff",
         links: [
-          { label: "Payment plans", href: "/for-parents/#plans" },
-          { label: "Auto-pay with Ratiba", href: "/for-parents/#plans" },
-          { label: "Your privacy", href: "/for-parents/#privacy" },
+          { label: "Teachers", href: "/for-teachers/", note: "Marks, registers and class notices" },
+          { label: "Bursars and accounts", href: "/for-bursars/", note: "Matching, statements, approvals" },
+          { label: "Front office", href: "/features/#staff" },
         ],
       },
       {
-        title: "Msaada kwa Kiswahili",
+        title: "Families",
         links: [
-          { label: "Jinsi ya kulipa karo", href: "/for-parents/?lang=sw#pay" },
-          { label: "Angalia salio lako", href: "/for-parents/?lang=sw#whatsapp" },
+          { label: "Parents and guardians", href: "/for-parents/", note: "Everything for your children, one page" },
+          { label: "Msaada kwa Kiswahili", href: "/for-parents/?lang=sw" },
         ],
       },
     ],
     footer: [
-      { label: "Parent help", href: "/for-parents/" },
-      { label: "Questions", href: "/help/#parents" },
+      { label: "Parent sign-in", href: "/family/sign-in/" },
+      { label: "Parent questions", href: "/help/#parents" },
     ],
   },
 ];
@@ -91,7 +88,7 @@ const simpleLinks: Link[] = [
   { label: "Help", href: "/help/" },
 ];
 
-const fullHeroPages = new Set(["/", "/about", "/features", "/for-bursars", "/for-directors", "/for-parents", "/help", "/how-it-works", "/pricing", "/resources", "/security"]);
+const fullHeroPages = new Set(["/", "/about", "/book-demo", "/features", "/for-bursars", "/for-directors", "/for-parents", "/for-teachers", "/help", "/how-it-works", "/pricing", "/resources", "/security"]);
 
 export function Header() {
   const [open, setOpen] = useState<string | null>(null);

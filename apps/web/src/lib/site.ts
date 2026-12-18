@@ -5,9 +5,9 @@
  */
 export const site = {
   name: "Shulife",
-  tagline: "School fee collection for Kenyan schools",
+  tagline: "One connection between your school and every family",
   description:
-    "Shulife matches every M-Pesa payment, splits it between siblings, receipts parents instantly and keeps them informed — school fees collection and parent communication for Kenyan private schools.",
+    "Shulife connects Kenyan schools with the families they serve: notices and replies, the school calendar, approved results and attendance, private documents for each learner, and fee statements matched to the right child. In English and Kiswahili.",
   domain: "shulife.co.ke" as string | null,
   supportPhone: null as string | null, // {{SUPPORT_PHONE}}
   supportEmail: null as string | null, // {{SUPPORT_EMAIL}}

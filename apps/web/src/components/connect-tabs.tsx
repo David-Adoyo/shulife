@@ -21,6 +21,75 @@ const Bubble = ({ from, children, time }: { from: "me" | "them"; children: React
 
 const tabs: Tab[] = [
   {
+    id: "notices",
+    label: "Notices",
+    title: "Notices that go to one class, not the whole school",
+    body: "Send to Grade 4 East, one bus route or just the boarders. Parents read it on their family page in English or Kiswahili, tap “I have read this” or answer your question, and you see who hasn’t opened it yet.",
+    points: ["Choose by campus, grade, class, route or boarding", "Read and confirmed counts for each notice", "Urgent notices go to the top of the parent’s page"],
+    chat: (
+      <>
+        <Bubble from="them" time="10:30">
+          <b>Grade 4 East: science trip</b>
+          <br />
+          Our class visits the Nairobi National Museum on Friday 12 Feb. Will Amani attend?
+          <br />
+          <span className="text-navy-700 underline">Answer on your family page</span>
+        </Bubble>
+        <Bubble from="me" time="10:41">
+          Yes, she will attend ✔
+        </Bubble>
+      </>
+    ),
+  },
+  {
+    id: "results",
+    label: "Results",
+    title: "Results parents can trust, once the head has approved them",
+    body: "Teachers enter marks, the head approves and publishes. Each parent sees their own child’s marks, band and the teacher’s comment, with attendance alongside. Nobody else’s child, ever.",
+    points: ["Published only after approval", "Corrections keep the old mark on record", "Results sheets you upload reach each family as their own row"],
+    chat: (
+      <>
+        <Bubble from="them" time="16:05">
+          <b>Amani · Grade 4 East · End of term</b>
+          <br />
+          Mathematics: 78 · EE
+          <br />
+          English: 71 · ME
+          <br />
+          Kiswahili: 74 · ME
+          <br />
+          Attendance: 58 of 60 days
+          <br />
+          <i>“Amani works carefully and helps others.”</i>
+        </Bubble>
+        <Bubble from="me" time="16:20">
+          Thank you teacher, we are proud of her
+        </Bubble>
+      </>
+    ),
+  },
+  {
+    id: "calendar",
+    label: "Calendar",
+    title: "Dates that concern your children, with one-tap replies",
+    body: "Exams, meetings, trips and closures go only to the families they concern. Parents reply Yes, No or Maybe, and the school sees the numbers straight away.",
+    points: ["Shown in Nairobi time", "Replies counted for the organiser", "Questions go to the school, not to a group chat"],
+    chat: (
+      <>
+        <Bubble from="them" time="09:00">
+          <b>Parents’ meeting · Grade 4</b>
+          <br />
+          Saturday 20 Feb, 10:00 in the school hall. Are you coming?
+          <br />
+          <span className="text-navy-700 underline">Yes · No · Maybe</span>
+        </Bubble>
+        <Bubble from="me" time="09:12">
+          Yes, both of us
+        </Bubble>
+      </>
+    ),
+  },
+  {
     id: "receipts",
     label: "Receipts",
     title: "A receipt for every payment, sent within seconds",
@@ -68,27 +137,6 @@ const tabs: Tab[] = [
           <b>Jumla: KSh 15,000</b>
           <br />
           <span className="text-navy-700 underline">Lipa sasa kwa M-Pesa</span>
-        </Bubble>
-      </>
-    ),
-  },
-  {
-    id: "notices",
-    label: "Notices",
-    title: "Notices that go to one class, not the whole school",
-    body: "Send to Grade 4 East, one bus route or just the boarders, and see who has read it. For trips, consent and payment are in the same link.",
-    points: ["Choose by class, route or boarding", "Delivered and read counts for each notice", "Resend by SMS to anyone who hasn’t opened it"],
-    chat: (
-      <>
-        <Bubble from="them" time="10:30">
-          <b>Grade 4 East: science trip</b>
-          <br />
-          Our class visits the Nairobi National Museum on Friday 12 Feb. Please give consent and pay the trip fee by Monday.
-          <br />
-          <span className="text-navy-700 underline">Give consent and pay</span>
-        </Bubble>
-        <Bubble from="me" time="10:41">
-          Done. Thank you teacher
         </Bubble>
       </>
     ),

@@ -2,10 +2,10 @@ import { site } from "@/lib/site";
 import { Mark, Wordmark } from "./brand";
 
 const columns = [
-  { title: "Schools", links: [["How it works", "/how-it-works/"], ["Features", "/features/"], ["For directors", "/for-directors/"], ["For bursars", "/for-bursars/"], ["Pricing", "/pricing/"]] },
-  { title: "Parents", links: [["How to pay", "/for-parents/#pay"], ["Balance on WhatsApp", "/for-parents/#whatsapp"], ["Payment plans", "/for-parents/#plans"], ["Msaada kwa Kiswahili", "/for-parents/?lang=sw"]] },
-  { title: "Company", links: [["About", "/about/"], ["Security", "/security/"], ["Resources", "/resources/"], ["Book a demo", "/book-demo/"]] },
-  { title: "Help", links: [["Help centre", "/help/"], ["Contact", "/help/#contact"], ["Log in", "/login/"]] },
+  { title: "Platform", links: [["How it works", "/how-it-works/"], ["Features", "/features/"], ["Security", "/security/"], ["Pricing", "/pricing/"]] },
+  { title: "Who it’s for", links: [["Directors and heads", "/for-directors/"], ["Teachers", "/for-teachers/"], ["Bursars", "/for-bursars/"], ["Parents", "/for-parents/"]] },
+  { title: "Company", links: [["About", "/about/"], ["Resources", "/resources/"], ["Book a demo", "/book-demo/"], ["Msaada kwa Kiswahili", "/for-parents/?lang=sw"]] },
+  { title: "Help", links: [["Help centre", "/help/"], ["Contact", "/help/#contact"], ["Parent sign-in", "/family/sign-in/"], ["Staff log in", "/login/"]] },
 ];
 
 export function Footer() {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ThreeSteps, matchSignals } from "@/components/blocks";
+import { matchSignals } from "@/components/blocks";
 import { Icon } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
 import { CtaBand, PageHero, PhotoCard, SectionHeading } from "@/components/shared";
@@ -8,25 +8,25 @@ import { Button, Container, Eyebrow, Money } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "How it works",
-  description: "From fee structure to receipt: how Shulife bills, matches, splits and receipts school fees, and what setting it up involves.",
+  description: "How Shulife works: staff publish notices, dates, results and documents, heads approve them, families read and reply on their own page, and fee payments are matched as they arrive. Plus what setting up involves.",
 };
 
 const onboarding = [
-  ["School details", "Name, campuses, crest, county and phone."],
-  ["Academic set-up", "Grades pre-filled for Kenya. Add streams and this term’s dates."],
-  ["Learners and families", "Upload Excel or CSV, a photo of a class register, or another system’s export. Families are grouped by shared guardian phone."],
-  ["Fees", "Build the fee structure, set optional items and routes, and choose your sibling rule."],
-  ["Opening balances", "Import balances brought forward so statements are right from day one."],
-  ["Connect payments", "Connect your M-Pesa Paybill or Till with a guided test, and choose your bank statement format."],
-  ["Parents", "Preview the welcome message in English and Kiswahili, and print the “How to pay school fees” notice."],
-  ["Reminders", "Pick how firm the wording should be and check the reminder dates for the term."],
-  ["Go live", "Your first automatically matched payment starts your free period."],
+  ["School details", "Name, campuses, crest, county and each campus’s Paybill."],
+  ["Classes and term", "Grades pre-filled for Kenya. Add streams, this term’s dates and the subjects each grade takes."],
+  ["Learners and families", "Paste or upload your class lists from Excel. Siblings are grouped by parent phone, and parents’ emails let them sign in."],
+  ["Staff", "Invite your head teacher, bursar, front office and class teachers. Each sees only what their role needs."],
+  ["Communication", "Choose who may send notices, and whether class teachers’ notices need the head’s approval."],
+  ["Academics", "Set your grading bands and switch on the daily register when you’re ready."],
+  ["Fees", "Fees per grade, transport routes, your sibling rule and opening balances, then invoice the term."],
+  ["Connect payments", "Register your Paybill with Safaricom using the addresses Shulife gives you, and choose your bank statement format."],
+  ["Go live", "Share family page links with parents. Your first automatically matched payment starts your free period."],
 ];
 
 const lifecycle = [
-  { t: "Before the term", d: "Promote learners, approve the fee structure, run invoicing and publish statements to parents.", icon: Icon.Calendar },
-  { t: "During the term", d: "Payments are matched and receipted as they arrive. Plans, reminders, clearance lists and notices run on the dates you set.", icon: Icon.Phone },
-  { t: "Term close", d: "Lock the term, carry every balance forward automatically and download the closing report pack.", icon: Icon.Book },
+  { t: "Before the term", d: "Set the calendar, publish the opening notice, invoice the term and send each family their statement.", icon: Icon.Calendar },
+  { t: "During the term", d: "Notices and dates go to the right families, the register is taken daily, payments are matched as they arrive and questions are answered from one queue.", icon: Icon.Phone },
+  { t: "End of term", d: "Approve and publish results, send the results sheet to each family privately, and carry every balance forward.", icon: Icon.Book },
 ];
 
 export default function HowItWorksPage() {
@@ -39,7 +39,7 @@ export default function HowItWorksPage() {
             How Shulife works
           </>
         }
-        intro="Shulife runs next to the school system you already use. It handles the fees side, from the first invoice of term to the last receipt."
+        intro="Staff publish notices, dates, results and documents. Heads approve what needs approving. Each family reads, replies and asks questions on their own page, and fee payments are matched to the right child as they arrive."
         actions={
           <>
             <Button href="/book-demo/" arrow>
@@ -55,15 +55,29 @@ export default function HowItWorksPage() {
 
       <section className="bg-cream-100 py-24 sm:py-32">
         <Container className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
-          <SectionHeading eyebrow="The three steps" title="The same three steps every term" intro="Bill at the start of term, collect through it, and close it off at the end." />
-          <ThreeSteps />
+          <SectionHeading eyebrow="Who does what" title="Three groups of people, one record" intro="Every notice, result, document and payment passes through the same simple path, so nothing reaches a family by accident and nothing gets lost." />
+          <ol className="divide-y divide-navy-900/10 border-y border-navy-900/10">
+            {[
+              ["Staff publish", "Teachers draft class notices, enter marks, take the register and upload results sheets. The office adds dates and answers questions. The bursar handles payments."],
+              ["Leaders approve", "The head or director approves notices from teachers, results before they’re published, documents before they’re sent and every change to what a family owes."],
+              ["Families receive and reply", "Each parent sees only their own children: they confirm they’ve read a notice, reply to a date, read results and documents, check fees and ask the school."],
+            ].map(([t, d], i) => (
+              <li key={t} className="grid gap-3 py-7 sm:grid-cols-[3rem_1fr]">
+                <span className="font-mono text-sm text-gold-700">0{i + 1}</span>
+                <div>
+                  <h3 className="font-display text-2xl text-navy-900">{t}</h3>
+                  <p className="mt-2 text-lg leading-relaxed text-ink-600">{d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </Container>
       </section>
 
       {/* Payment journey */}
       <section className="py-24 sm:py-32">
         <Container>
-          <SectionHeading center eyebrow="Follow one payment" title="What happens to one payment" />
+          <SectionHeading center eyebrow="Fees: follow one payment" title="What happens to one payment" />
           <ol className="mt-16 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {[
               {
@@ -133,10 +147,10 @@ export default function HowItWorksPage() {
             <h2 className="font-display text-4xl leading-[1.08] sm:text-[3.2rem]">
               Setting up
             </h2>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-cream-100/80">A step-by-step set-up that saves as you go, so you can stop and pick up again at any time.</p>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-cream-100/80">A step-by-step set-up that saves as you go, so you can stop and pick up again at any time. Most schools finish in an afternoon.</p>
             <div className="mt-8 rounded-2xl bg-navy-800 p-6">
               <p className="font-semibold text-gold-300">Prefer us to do it?</p>
-              <p className="mt-2 text-cream-100/80">We can do the import for you: learners, fees, opening balances and payment settings. Each step is recorded in your audit log.</p>
+              <p className="mt-2 text-cream-100/80">We can do the import for you: learners, parents, staff, fees, opening balances and payment settings. Each step is recorded in your audit log.</p>
             </div>
             <PhotoCard name="bursar" alt="A bursar at her desk with a laptop and box files" className="mt-8 aspect-[4/3.4]" />
           </Reveal>
@@ -157,7 +171,7 @@ export default function HowItWorksPage() {
       {/* Term lifecycle */}
       <section className="py-24 sm:py-32">
         <Container>
-          <SectionHeading eyebrow="The whole term" title="Across the school year" intro="Three terms a year, each closed off properly with balances carried forward." />
+          <SectionHeading eyebrow="The whole term" title="Across the school year" intro="Three terms a year, from the opening notice to the last results sheet." />
           <div className="mt-14 grid gap-5 md:grid-cols-3">
             {lifecycle.map((l, i) => (
               <Reveal key={l.t} delay={i * 100} className="rounded-2xl bg-cream-100 p-8">
@@ -169,7 +183,7 @@ export default function HowItWorksPage() {
           </div>
           <Reveal className="mt-10 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-navy-900/10 p-8">
             <p className="max-w-xl text-lg text-navy-900">
-              <b>Works alongside your school system.</b> Import and export learners, classes and balances as Excel or CSV.
+              <b>Works alongside your other systems.</b> Import and export learners, classes, results and balances as Excel or CSV.
             </p>
             <Button href="/features/" variant="navy" arrow>
               See every feature

@@ -8,24 +8,25 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Security and privacy",
-  description: "Shulife never holds school fees, collects the minimum about children, shows teachers no amounts and audits every money action. Built for the Kenya Data Protection Act, 2019.",
+  description: "Each family sees only their own children, results reach parents only after approval, teachers see no fee amounts, Shulife never holds school fees and every action is audited. Built for the Kenya Data Protection Act, 2019.",
 };
 
 const practices = [
   { t: "Separate for every school", d: "Each school’s data is isolated at the database level, and access is checked on every request.", icon: Icon.Gate },
   { t: "Two-factor sign-in", d: "Directors, heads and bursars sign in with a password and a second factor.", icon: Icon.Lock },
   { t: "Encrypted throughout", d: "Encrypted connections everywhere. M-Pesa credentials are stored in a vault and never shown again after saving.", icon: Icon.Shield },
-  { t: "Append-only audit log", d: "Every money, permission, export and settings action is recorded, and the director can read the log.", icon: Icon.Book },
-  { t: "Private files", d: "Receipts, statements and slip photos sit in private storage, shared only through short-lived links.", icon: Icon.Receipt },
+  { t: "Append-only audit log", d: "Every payment, approval, published result, permission, export and settings action is recorded, and the director can read the log.", icon: Icon.Book },
+  { t: "Private files", d: "Receipts, statements, slip photos and uploaded results sheets sit in private storage. Parents never see an original file, only their own child’s row.", icon: Icon.Receipt },
   { t: "Backups and recovery", d: "Point-in-time recovery, with regular restore drills.", icon: Icon.Clock },
 ];
 
 const roles = [
   ["Director / owner", "Everything, across their campuses"],
-  ["Bursar", "Fees, payments, receipts and reports. Cannot delete payments"],
-  ["Front office", "Look up families and resend statements. Cannot change charges"],
-  ["Class teacher", "Cleared or not cleared only. Never amounts"],
-  ["Parent", "Their own family only"],
+  ["Head teacher", "Notices, calendar, results and documents, with approval. Fee overview"],
+  ["Bursar", "Fees, payments, receipts and reports. No marks. Cannot delete payments"],
+  ["Front office", "Look up families, answer questions and resend statements. Cannot change charges"],
+  ["Class teacher", "Their own classes: marks, register and draft notices. Cleared or not only, never amounts"],
+  ["Parent", "Their own children only"],
 ];
 
 export default function SecurityPage() {
@@ -36,10 +37,10 @@ export default function SecurityPage() {
         eyebrow="Security and privacy"
         title={
           <>
-            How we look after money and data
+            How we look after families’ information
           </>
         }
-        intro="Schools trust us with families’ details and the flow of their fees. The simplest protection is that we never hold the money at all."
+        intro="Schools trust us with what they tell families: notices, children’s results, private documents and fee statements. Each family sees only their own children, nothing reaches parents without approval, and we never hold the money at all."
         aside={
           <Reveal className="rounded-2xl bg-navy-800 p-8 ring-1 ring-cream-50/10">
             <p className="mb-8 text-sm font-semibold text-gold-300">How money moves</p>
@@ -64,7 +65,9 @@ export default function SecurityPage() {
             <Reveal className="mt-8">
               <Checklist
                 items={[
-                  "Learners: name, admission number, grade and stream, boarding or route, and family. Nothing else",
+                  "Learners: name, admission number, grade and stream, boarding or route, and family",
+                  "If the school uses academics: marks, bands, teachers’ comments and attendance, visible only to the learner’s own parents and the staff who need them",
+                  "Uploaded results sheets are kept privately; each parent sees only their own child’s row",
                   "No photos, health records, national IDs or assessment numbers",
                   "No messages to learners, ever",
                   "No learner or guardian details in our product analytics",

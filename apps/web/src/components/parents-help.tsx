@@ -13,10 +13,23 @@ type Lang = "en" | "sw";
 
 const t = {
   en: {
-    eyebrow: "Help for parents",
-    title: ["How to pay school fees", "and check your balance"],
-    intro: "You pay with M-Pesa as usual. The receipt comes by SMS or WhatsApp, and you can ask for your balance on WhatsApp whenever you like. There’s no app and no password.",
-    jump: ["How to pay", "Check your balance", "Your statement", "Payment plans", "Privacy"],
+    eyebrow: "For parents and guardians",
+    title: ["Everything from your child’s school,", "on one page"],
+    intro: "Notices, the school calendar, results, attendance, documents from the school and your fee statement, for all your children. In English or Kiswahili, with nothing to download.",
+    jump: ["Your family page", "How to pay", "Check your balance", "Your statement", "Payment plans", "Privacy"],
+    hubTitle: "Your family page",
+    hubIntro: "Open it from the link in any message from the school, or sign in with the email the school has for you. You only ever see your own children.",
+    hub: [
+      ["Home", "What needs your attention first, then each child, upcoming dates and the latest notices."],
+      ["Updates", "Notices from the school. Tap “I have read this” or answer the school’s question."],
+      ["Calendar", "Exams, meetings, trips and closures that concern your children. Reply Yes, No or Maybe."],
+      ["Learning", "Your child’s published results, with the teacher’s comment, and their attendance."],
+      ["Fees", "Each child’s balance, any credit held by the school, receipts and statements. Report a payment that isn’t showing."],
+      ["Ask the school", "Send a question and read the reply, without phoning the office."],
+    ],
+    signTitle: "Signing in",
+    signBody: "Enter the email address the school has on record. We send a link; open it on the same phone. If the school has your email, your children appear straight away. If not, enter your child’s admission number and the school confirms it.",
+    signCta: "Parent sign-in",
     payTitle: "How to pay with M-Pesa",
     payIntro: "Pay into your school’s own Paybill. The money goes straight to the school.",
     steps: [
@@ -72,10 +85,23 @@ const t = {
     demo: "Example only. Your school’s details will be different.",
   },
   sw: {
-    eyebrow: "Msaada kwa wazazi",
-    title: ["Jinsi ya kulipa karo", "na kuangalia salio"],
-    intro: "Hakuna programu wala nenosiri. Lipa kwa M-PESA, pokea risiti ndani ya sekunde chache na uangalie salio lako kupitia WhatsApp, wakati wowote.",
-    jump: ["Jinsi ya kulipa", "Angalia salio", "Taarifa yako", "Mipango ya malipo", "Faragha"],
+    eyebrow: "Kwa wazazi na walezi",
+    title: ["Kila kitu kutoka shule ya mtoto wako,", "kwenye ukurasa mmoja"],
+    intro: "Matangazo, kalenda ya shule, matokeo, mahudhurio, nyaraka kutoka shule na taarifa ya karo, kwa watoto wako wote. Kwa Kiingereza au Kiswahili, bila kupakua chochote.",
+    jump: ["Ukurasa wa familia", "Jinsi ya kulipa", "Angalia salio", "Taarifa yako", "Mipango ya malipo", "Faragha"],
+    hubTitle: "Ukurasa wa familia yako",
+    hubIntro: "Ufungue kupitia kiungo kilicho katika ujumbe wowote kutoka shule, au ingia kwa barua pepe ambayo shule inayo. Utaona watoto wako pekee.",
+    hub: [
+      ["Mwanzo", "Kinachohitaji umakini wako kwanza, kisha kila mtoto, tarehe zijazo na matangazo ya karibuni."],
+      ["Matangazo", "Matangazo kutoka shule. Bonyeza “Nimesoma” au jibu swali la shule."],
+      ["Kalenda", "Mitihani, mikutano, safari na kufungwa kwa shule vinavyowahusu watoto wako. Jibu Ndiyo, Hapana au Labda."],
+      ["Masomo", "Matokeo ya mtoto wako yaliyochapishwa, pamoja na maoni ya mwalimu, na mahudhurio yake."],
+      ["Karo", "Salio la kila mtoto, salio la ziada lililoshikiliwa na shule, risiti na taarifa. Ripoti malipo yasiyoonekana."],
+      ["Uliza shule", "Tuma swali na usome jibu, bila kupiga simu ofisini."],
+    ],
+    signTitle: "Kuingia",
+    signBody: "Weka barua pepe ambayo shule inayo kwenye kumbukumbu. Tutakutumia kiungo; kifungue kwenye simu ile ile. Ikiwa shule ina barua pepe yako, watoto wako wataonekana mara moja. Vinginevyo, weka namba ya usajili ya mtoto wako na shule itathibitisha.",
+    signCta: "Kuingia kwa wazazi",
     payTitle: "Jinsi ya kulipa kwa M-PESA",
     payIntro: "Lipa kwenye Paybill ya shule yako. Pesa huenda moja kwa moja kwa shule.",
     steps: [
@@ -128,6 +154,8 @@ const t = {
     ],
     faqTitle: "Maswali ya kawaida",
     faqs: [
+      ["Shulife ni nini?", "Shule ya mtoto wako hutumia Shulife kukutumia matangazo, tarehe, matokeo, nyaraka na taarifa za karo. Kila kitu kwa watoto wako wote kiko kwenye ukurasa mmoja."],
+      ["Nani anaweza kuona matokeo ya mtoto wangu?", "Ni wewe tu, mzazi mwingine ambaye shule imemuunganisha na mtoto wako, na wafanyakazi wa shule wanaohitaji. Wazazi wengine hawaoni chochote kuhusu familia yako."],
       ["Ninalipaje karo?", "Tumia Paybill ya M-PESA kwa namba ya biashara ya shule yako. Kwa namba ya akaunti, weka namba ya usajili ya mtoto wako, au namba ya familia kuwalipia watoto wako wote kwa pamoja."],
       ["Nimekosea namba ya akaunti. Nifanye nini?", "Usijali. Shulife pia huangalia namba yako ya simu iliyosajiliwa na jina lililo kwenye kumbukumbu. Ikiwa bado haina uhakika, mhasibu hukagua na utapokea risiti yako malipo yakishalinganishwa."],
       ["Ninaangaliaje salio langu?", "Tuma SALIO (au BALANCE) kwenye WhatsApp kwa namba ya shule yako kutoka kwa simu yako iliyosajiliwa. Unaweza pia kufungua kiungo kilicho katika ujumbe wowote kutoka kwa shule."],
@@ -139,7 +167,7 @@ const t = {
   },
 };
 
-const anchors = ["pay", "whatsapp", "statement", "plans", "privacy"];
+const anchors = ["hub", "pay", "whatsapp", "statement", "plans", "privacy"];
 
 export function ParentsHelp() {
   const [lang, setLang] = useState<Lang>("en");
@@ -203,6 +231,32 @@ export function ParentsHelp() {
           ))}
         </nav>
       </FullHero>
+
+      {/* Family page */}
+      <section id="hub" className="scroll-mt-20 py-24 sm:py-28">
+        <Container className="grid gap-14 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+          <div>
+            <h2 className="font-display text-4xl leading-tight text-navy-900 sm:text-5xl">{c.hubTitle}</h2>
+            <p className="mt-4 text-lg text-ink-600">{c.hubIntro}</p>
+            <div className="mt-10 rounded-2xl bg-navy-900 p-7 text-cream-50">
+              <h3 className="text-xl font-bold">{c.signTitle}</h3>
+              <p className="mt-3 text-cream-100/80">{c.signBody}</p>
+              <a href="/family/sign-in/" className="mt-6 inline-flex h-12 items-center gap-3 rounded-full bg-gold-200 px-5 font-semibold text-navy-950 transition hover:bg-gold-300">
+                <span aria-hidden className="size-2 rounded-full bg-navy-900" />
+                {c.signCta}
+              </a>
+            </div>
+          </div>
+          <ul className="divide-y divide-navy-900/10 border-y border-navy-900/10">
+            {c.hub.map(([h, d]) => (
+              <li key={h} className="grid gap-2 py-6 sm:grid-cols-[10rem_1fr] sm:gap-6">
+                <p className="font-mono text-[0.75rem] uppercase tracking-[0.06em] text-gold-700 sm:pt-1">{h}</p>
+                <p className="text-lg leading-relaxed text-ink-600">{d}</p>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
 
       {/* How to pay */}
       <section id="pay" className="scroll-mt-20 bg-cream-100 py-24 sm:py-28">

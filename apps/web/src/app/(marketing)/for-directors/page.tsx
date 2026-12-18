@@ -5,17 +5,17 @@ import { CtaBand, DashboardMock, FeatureRow, PageHero, Photo, SectionHeading } f
 import { Button, Container, Money } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "For directors and owners",
-  description: "See collection by grade in real time, plan cash for the next 30 days, run several campuses from one view and tell parents about arrears privately before exams and trips.",
+  title: "For directors and head teachers",
+  description: "Know what every family has been told, approve results and notices before they go out, and see fee collection by grade in real time, across one campus or several.",
 };
 
 const pains = [
-  ["I can’t see collections without asking the bursar.", "A live dashboard: collected today and this term, % by grade and stream, top balances and plans on track."],
-  ["Cash-flow gaps when salaries and suppliers are due.", "A 30-day cash projection from instalment plans, Ratiba and your own payment history."],
-  ["I worry about leakage and errors.", "Money flows straight to the school account. Every manual entry is audited, with daily cash-up variance alerts."],
-  ["Several campuses, no single view.", "A multi-campus organisation with a group dashboard and a campus switcher."],
-  ["Sending children home damages our reputation.", "Private, polite parent outreach and payment plans replace the conversation at the gate."],
-  ["Parents feel overcharged and complain.", "Itemised, transparent invoices and a published fee structure in the parent portal."],
+  ["Parents say they never got the notice.", "Every notice records who opened it and who confirmed. Resend to the families who haven’t, not to everyone."],
+  ["I only find out about a wrong result when a parent complains.", "Results reach parents only after the head approves them. Corrections need a reason and the old mark stays on record."],
+  ["I can’t see collections without asking the bursar.", "A live dashboard: collected today and this term, by grade and stream, with what needs your attention."],
+  ["The office phone rings all morning.", "Parents find dates, notices, results and balances on their own page, and send questions to one queue staff can answer."],
+  ["I worry about errors and leakage.", "Fees go straight to the school account. Waivers, refunds and moved payments need a second person, and every change is logged."],
+  ["Several campuses, no single view.", "Each campus keeps its own classes and Paybill. You switch between them from one sign-in."],
 ];
 
 function Projection() {
@@ -98,13 +98,13 @@ export default function ForDirectorsPage() {
   return (
     <>
       <PageHero
-        eyebrow="For directors and owners"
+        eyebrow="For directors and head teachers"
         title={
           <>
-            Know what’s been collected without asking for a report.
+            Know what every family has been told, and what’s waiting for you.
           </>
         }
-        intro="See what came in today, what’s due over the next month, and which classes are behind. It’s all on one page, updated as payments arrive."
+        intro="Approve notices, results and documents before they reach parents. See who has read what, which questions are open and how fee collection stands, on one screen."
         actions={
           <>
             <Button href="/book-demo/" arrow>
@@ -144,6 +144,14 @@ export default function ForDirectorsPage() {
           />
           <FeatureRow
             reverse
+            id="academics"
+            eyebrow="Approvals"
+            title="Nothing reaches parents without your say"
+            body="Teachers draft class notices, enter marks and upload results sheets. They wait in your approvals list until a head or director publishes them, and the person who submits can never approve their own work."
+            points={["Notices, results, documents and money changes in one list", "See who has read and confirmed each notice", "Withdraw anything published, with a reason, and families stop seeing it at once"]}
+            visual={<Photo name="classroom" alt="A teacher helping pupils with their exercise books" className="aspect-[4/3] w-full rounded-2xl" sizes="(min-width:1024px) 560px, 92vw" />}
+          />
+          <FeatureRow
             eyebrow="Cash projection"
             title="Will there be enough for salaries on the 28th?"
             body="Shulife projects what will arrive in the next 30, 60 and 90 days from plan instalments, Ratiba standing orders and how your own families paid in past terms, with notes in plain English."
@@ -151,6 +159,7 @@ export default function ForDirectorsPage() {
           />
           <FeatureRow
             id="clearance"
+            reverse
             eyebrow="Exams and trips"
             title="Parents hear about arrears before their child does"
             body="A week before exams or trips, families who haven’t cleared get a private, polite message with options to pay or agree a plan. The day before, teachers get a list showing status only."
@@ -162,13 +171,13 @@ export default function ForDirectorsPage() {
 
       <section className="bg-navy-950 py-24 text-cream-50 sm:py-32">
         <Container className="grid gap-14 lg:grid-cols-2 lg:gap-20">
-          <SectionHeading tone="dark" eyebrow="Control" title="The money stays in your account" intro="Shulife never holds fees. Every payment goes straight to the school’s own account, and every manual change leaves a trail you can read." />
+          <SectionHeading tone="dark" eyebrow="Control" title="Your school, your records, your money" intro="Shulife never holds fees: every payment goes straight to the school’s own account. Every change to a result, a notice or a balance leaves a trail you can read." />
           <div className="grid gap-4 sm:grid-cols-2">
             {[
               ["Multi-campus groups", "One login, every campus, a group dashboard.", Icon.Gate],
               ["Daily cash-up alerts", "Variances between receipts and banking flagged to you.", Icon.Bell],
-              ["Approved waivers", "Waivers above a limit need your approval.", Icon.Check],
-              ["Activity log", "Every money, permission and export action, visible to you.", Icon.Lock],
+              ["Two people for money changes", "Waivers, credits, refunds and moved payments need a second approver.", Icon.Check],
+              ["Activity log", "Every payment, approval, published result and settings change, visible to you.", Icon.Lock],
             ].map(([t, d, I]) => {
               const C = I as typeof Icon.Bell;
               return (
@@ -190,7 +199,7 @@ export default function ForDirectorsPage() {
           </div>
           <Reveal>
             <h2 className="font-display text-4xl leading-tight text-navy-900">Pricing</h2>
-            <p className="mt-4 text-lg text-ink-600">Per enrolled learner, per term. Nothing to pay until your first payment has been matched automatically.</p>
+            <p className="mt-4 text-lg text-ink-600">Per enrolled learner, per term, with communication, academics, documents and fees all included. Nothing to pay until your first payment has been matched automatically.</p>
             <div className="mt-8">
               <Button href="/pricing/" variant="navy" arrow>
                 See pricing

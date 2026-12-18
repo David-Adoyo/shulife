@@ -7,8 +7,8 @@ import { FullHero, HeroText } from "./shared";
 const audiences = {
   schools: {
     label: "For schools",
-    title: <>Fee payments, matched to the right child automatically</>,
-    body: "Parents keep paying into your Paybill the way they do now. Shulife reads each payment, finds the family, splits it between siblings and sends the receipt. Your bursar only sees the few it can’t place.",
+    title: <>One connection between your school and every family</>,
+    body: "Send notices to exactly the right parents and see who has read them. Share dates, approved results, attendance and private learner documents. Fees are matched to the right child and receipted. Each family sees only their own children.",
     primary: { label: "Book a demo", href: "/book-demo/" },
     secondary: { label: "How it works", href: "/how-it-works/" },
     image: "/images/classroom",
@@ -16,10 +16,10 @@ const audiences = {
   },
   parents: {
     label: "For parents",
-    title: <>Your fee receipt, by SMS or WhatsApp</>,
-    body: "Pay into your school’s Paybill with your child’s admission number as the account. You get a receipt straight away, and you can ask for your balance on WhatsApp whenever you need it. There’s nothing to download.",
-    primary: { label: "How to pay", href: "/for-parents/#pay" },
-    secondary: { label: "Check your balance", href: "/for-parents/#whatsapp" },
+    title: <>Everything from your child’s school, on one page</>,
+    body: "Notices, the school calendar, results, attendance and your fee statement for all your children, in English or Kiswahili. Reply to the school, confirm you’ve read a notice and get a receipt the moment you pay. There’s nothing to download.",
+    primary: { label: "Your family page", href: "/for-parents/#hub" },
+    secondary: { label: "Parent sign-in", href: "/family/sign-in/" },
     image: "/images/parent",
     alt: "A mother checking her phone at the school gate while her two children hug her",
   },
@@ -63,7 +63,7 @@ export function Hero() {
     >
       <div key={who}>
         <HeroText
-          eyebrow={who === "schools" ? "School fees, without the paperwork" : "For parents and guardians"}
+          eyebrow={who === "schools" ? "For Kenyan schools and the families they serve" : "For parents and guardians"}
           title={a.title}
           intro={a.body}
           actions={

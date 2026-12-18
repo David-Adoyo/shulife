@@ -8,12 +8,12 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Help centre",
-  description: "Answers for schools and parents: paying fees, checking balances, matching, receipts, pricing and data protection.",
+  description: "Answers for schools and parents: the family page, signing in, notices, results, privacy, paying fees, pricing and data protection.",
 };
 
 const topics = [
-  { id: "schools", t: "For schools", d: "Set-up, matching, receipts and staff access.", icon: Icon.Gate, items: faqSchools },
-  { id: "parents", t: "For parents", d: "Paying, balances, plans and privacy.", icon: Icon.Users, items: faqParents },
+  { id: "schools", t: "For schools", d: "Set-up, staff roles, notices, results and fees.", icon: Icon.Gate, items: faqSchools },
+  { id: "parents", t: "For parents", d: "Your family page, signing in, results, paying and privacy.", icon: Icon.Users, items: faqParents },
   { id: "billing", t: "Billing and data", d: "Pricing, subscriptions and exports.", icon: Icon.Receipt, items: faqBilling },
 ];
 

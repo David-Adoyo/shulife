@@ -390,8 +390,8 @@ export function FaqJsonLd({ items }: { items: readonly (readonly [string, string
 /* ---------- Final CTA band ---------- */
 
 export function CtaBand({
-  title = "See it with your own fee structure",
-  body = "Send us last term’s fee structure and a sample of your M-Pesa statement. In a 30-minute call we’ll show you how Shulife would have matched it.",
+  title = "See it set up with your own school",
+  body = "Send us a class list and last term’s fee structure. In a 30-minute call we’ll show you a notice going to the right parents, results reaching each family, and your payments matched.",
 }: {
   title?: ReactNode;
   body?: string;
