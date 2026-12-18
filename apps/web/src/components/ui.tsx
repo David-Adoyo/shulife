@@ -9,16 +9,16 @@ type BtnProps = {
 };
 
 const variants = {
-  gold: "bg-gold-200 text-navy-950 hover:bg-gold-300",
+  gold: "bg-gold-300 text-navy-950 hover:bg-gold-400",
   navy: "bg-navy-900 text-cream-50 hover:bg-navy-800",
   outline: "border border-navy-900/25 bg-cream-50 text-navy-900 hover:border-navy-900",
-  "outline-cream": "border border-gold-200/60 text-gold-200 hover:bg-gold-200 hover:text-navy-950",
+  "outline-cream": "border border-gold-300/70 text-gold-300 hover:bg-gold-300 hover:text-navy-950",
   link: "",
 };
 
 const dots = {
   gold: "bg-navy-900",
-  navy: "bg-gold-200",
+  navy: "bg-gold-300",
   outline: "bg-navy-900",
   "outline-cream": "bg-current",
   link: "",

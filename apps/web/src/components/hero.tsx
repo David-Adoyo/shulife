@@ -53,7 +53,7 @@ export function Hero() {
               role="tab"
               aria-selected={who === k}
               onClick={() => setWho(k)}
-              className={`h-9 rounded-full px-4 text-sm font-medium transition-colors ${who === k ? "bg-gold-200 text-navy-950" : "text-gold-200 hover:text-cream-50"}`}
+              className={`h-9 rounded-full px-4 text-sm font-medium transition-colors ${who === k ? "bg-gold-300 text-navy-950" : "text-gold-300 hover:text-cream-50"}`}
             >
               {audiences[k].label}
             </button>

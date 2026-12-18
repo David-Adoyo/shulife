@@ -406,7 +406,7 @@ export function CtaBand({
       <div className="mx-auto mt-14 w-full max-w-[1000px] px-5 sm:px-8">
         <a
           href="/book-demo/"
-          className="group flex min-h-20 items-center justify-between gap-6 rounded-full bg-gold-200 px-8 text-navy-950 transition hover:bg-gold-300 sm:min-h-24 sm:px-12"
+          className="group flex min-h-20 items-center justify-between gap-6 rounded-full bg-gold-300 px-8 text-navy-950 transition hover:bg-gold-400 sm:min-h-24 sm:px-12"
         >
           <span className="font-display text-xl sm:text-3xl">Book a 30-minute demo</span>
           <span aria-hidden className="size-3 shrink-0 rounded-full bg-navy-900 transition-transform group-hover:scale-150 sm:size-4" />

@@ -206,7 +206,7 @@ export function ParentsHelp() {
                 type="button"
                 aria-pressed={lang === k}
                 onClick={() => choose(k)}
-                className={`h-9 rounded-full px-4 text-sm font-medium transition-colors ${lang === k ? "bg-gold-200 text-navy-950" : "text-gold-200 hover:text-cream-50"}`}
+                className={`h-9 rounded-full px-4 text-sm font-medium transition-colors ${lang === k ? "bg-gold-300 text-navy-950" : "text-gold-300 hover:text-cream-50"}`}
               >
                 {l}
               </button>
@@ -241,7 +241,7 @@ export function ParentsHelp() {
             <div className="mt-10 rounded-2xl bg-navy-900 p-7 text-cream-50">
               <h3 className="text-xl font-bold">{c.signTitle}</h3>
               <p className="mt-3 text-cream-100/80">{c.signBody}</p>
-              <a href="/family/sign-in/" className="mt-6 inline-flex h-12 items-center gap-3 rounded-full bg-gold-200 px-5 font-semibold text-navy-950 transition hover:bg-gold-300">
+              <a href="/family/sign-in/" className="mt-6 inline-flex h-12 items-center gap-3 rounded-full bg-gold-300 px-5 font-semibold text-navy-950 transition hover:bg-gold-400">
                 <span aria-hidden className="size-2 rounded-full bg-navy-900" />
                 {c.signCta}
               </a>

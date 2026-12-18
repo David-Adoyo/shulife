@@ -143,7 +143,7 @@ export function Header() {
           <Wordmark size="md" tone={over ? "cream" : "navy"} className="max-sm:h-6" />
         </a>
 
-        <nav aria-label="Main" className={`ml-auto hidden items-center gap-0.5 rounded-full p-1 lg:flex ${over ? "bg-navy-950/35 ring-1 ring-gold-200/20 backdrop-blur-md" : "bg-cream-100"}`}>
+        <nav aria-label="Main" className={`ml-auto hidden items-center gap-0.5 rounded-full p-1 lg:flex ${over ? "bg-navy-950/35 ring-1 ring-gold-300/25 backdrop-blur-md" : "bg-cream-100"}`}>
           {menus.map((m) => (
             <button
               key={m.id}
@@ -153,7 +153,7 @@ export function Header() {
               onMouseEnter={() => enter(m.id)}
               onClick={() => setOpen(open === m.id ? null : m.id)}
               className={`inline-flex h-10 items-center gap-1 rounded-full px-4 text-[0.92rem] font-medium transition-colors ${
-                open === m.id ? "bg-navy-900 text-cream-50" : over ? "text-gold-200 hover:bg-gold-200/15" : "text-navy-900 hover:bg-cream-200"
+                open === m.id ? "bg-navy-900 text-cream-50" : over ? "text-gold-300 hover:bg-gold-300/15" : "text-navy-900 hover:bg-cream-200"
               }`}
             >
               {m.label}
@@ -165,7 +165,7 @@ export function Header() {
               key={l.label}
               href={l.href}
               onMouseEnter={() => setOpen(null)}
-              className={`inline-flex h-10 items-center rounded-full px-4 text-[0.92rem] font-medium transition-colors ${over ? "text-gold-200 hover:bg-gold-200/15" : "text-navy-900 hover:bg-cream-200"}`}
+              className={`inline-flex h-10 items-center rounded-full px-4 text-[0.92rem] font-medium transition-colors ${over ? "text-gold-300 hover:bg-gold-300/15" : "text-navy-900 hover:bg-cream-200"}`}
             >
               {l.label}
             </a>
@@ -173,12 +173,12 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <a href="/login/" className={`inline-flex h-12 items-center rounded-full px-4 text-[0.92rem] font-medium underline-offset-4 hover:underline ${over ? "text-gold-200" : "text-navy-900"}`}>
+          <a href="/login/" className={`inline-flex h-12 items-center rounded-full px-4 text-[0.92rem] font-medium underline-offset-4 hover:underline ${over ? "text-gold-300" : "text-navy-900"}`}>
             Log in
           </a>
           <a
             href="/book-demo/"
-            className="group inline-flex h-12 items-center gap-3 rounded-full bg-gold-200 px-5 text-[0.95rem] font-semibold text-navy-950 transition hover:bg-gold-300"
+            className="group inline-flex h-12 items-center gap-3 rounded-full bg-gold-300 px-5 text-[0.95rem] font-semibold text-navy-950 transition hover:bg-gold-400"
           >
             <span aria-hidden className="size-2 rounded-full bg-navy-900 transition-transform group-hover:scale-150" />
             Book a demo
@@ -187,7 +187,7 @@ export function Header() {
 
         <button
           type="button"
-          className={`ml-auto inline-flex size-11 items-center justify-center rounded-full lg:hidden ${over ? "bg-navy-950/35 text-gold-200 backdrop-blur-md" : "text-navy-900 hover:bg-navy-50"}`}
+          className={`ml-auto inline-flex size-11 items-center justify-center rounded-full lg:hidden ${over ? "bg-navy-950/35 text-gold-300 backdrop-blur-md" : "text-navy-900 hover:bg-navy-50"}`}
           aria-label={mobile ? "Close menu" : "Open menu"}
           aria-expanded={mobile}
           onClick={() => setMobile(!mobile)}
@@ -266,7 +266,7 @@ export function Header() {
             </a>
           ))}
           <div className="mt-8 grid gap-3">
-            <a href="/book-demo/" onClick={() => setMobile(false)} className="inline-flex h-12 items-center justify-center gap-3 rounded-full bg-gold-200 font-semibold text-navy-950">
+            <a href="/book-demo/" onClick={() => setMobile(false)} className="inline-flex h-12 items-center justify-center gap-3 rounded-full bg-gold-300 font-semibold text-navy-950">
               <span aria-hidden className="size-2 rounded-full bg-navy-900" />
               Book a demo
             </a>

@@ -109,7 +109,7 @@ function EachNotice() {
       </Panel>
 
       <div className="mx-auto mt-20 w-full max-w-[1000px] px-5 sm:mt-28 sm:px-8">
-        <a href="/features/" className="group flex min-h-20 items-center justify-center gap-4 rounded-[14px] bg-gold-200 px-6 py-4 text-center text-navy-950 transition hover:bg-gold-300">
+        <a href="/features/" className="group flex min-h-20 items-center justify-center gap-4 rounded-[14px] bg-gold-300 px-6 py-4 text-center text-navy-950 transition hover:bg-gold-400">
           <span aria-hidden className="size-3 shrink-0 rounded-full bg-navy-900 transition-transform group-hover:scale-150" />
           <span className="font-display text-xl sm:text-2xl">See everything Shulife does</span>
         </a>
@@ -203,7 +203,7 @@ function ForTeams() {
               ["For bursars", "/for-bursars/"],
               ["For parents", "/for-parents/"],
             ].map(([l, h]) => (
-              <a key={h} href={h} className="group flex min-h-16 items-center justify-center gap-4 rounded-[14px] bg-gold-200/60 px-6 text-navy-950 backdrop-blur-sm transition hover:bg-gold-200 sm:min-h-20">
+              <a key={h} href={h} className="group flex min-h-16 items-center justify-center gap-4 rounded-[14px] bg-gold-300/80 px-6 text-navy-950 backdrop-blur-sm transition hover:bg-gold-300 sm:min-h-20">
                 <span aria-hidden className="size-2.5 rounded-full bg-navy-950 transition-transform group-hover:scale-150" />
                 <span className="font-display text-xl sm:text-2xl">{l}</span>
               </a>
