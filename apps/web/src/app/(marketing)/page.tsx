@@ -81,10 +81,10 @@ function TermStory() {
 /* ---------- From the school to the family: stacked circles ---------- */
 function EachNotice() {
   const steps = [
-    { t: "The school writes once", d: "A notice, a date, approved results or a class sheet, in English and Kiswahili.", tone: "bg-gold-200" },
-    { t: "The right families receive it", d: "A class, a grade, a bus route, boarders, or one learner’s parents only.", tone: "bg-cream-100" },
-    { t: "Parents read and reply", d: "“I have read this”, Yes, No or Maybe, an answer to your question, or a question of their own.", tone: "bg-cream-100" },
-    { t: "It stays on record", d: "Who read what, who replied, who approved it and when, for every family.", tone: "bg-gold-200" },
+    { t: "The school writes once", d: "A notice, a date, approved results or a class sheet, in English and Kiswahili." },
+    { t: "The right families receive it", d: "A class, a grade, a bus route, boarders, or one learner’s parents only." },
+    { t: "Parents read and reply", d: "“I have read this”, Yes, No or Maybe, an answer to your question, or a question of their own." },
+    { t: "It stays on record", d: "Who read what, who replied, who approved it and when, for every family." },
   ];
   return (
     <section id="how-it-works" className={section}>
@@ -94,11 +94,11 @@ function EachNotice() {
             You keep your Paybill, your bank and any other system you use. Send us your learner and parent lists in Excel, and we’ll set up your classes, staff and families with you in an afternoon.
           </Intro>
         </div>
-        <ol className="grid grid-cols-1 justify-items-center gap-3 px-5 pb-14 pt-14 sm:grid-cols-2 sm:px-10 sm:pb-20 lg:px-16 xl:grid-cols-4 xl:gap-0">
+        <ol className="grid grid-cols-1 justify-items-center gap-3 px-5 pb-14 pt-14 sm:grid-cols-2 sm:px-10 sm:pb-20 lg:px-16 xl:grid-cols-4 xl:gap-4">
           {steps.map((s, i) => (
             <li
               key={s.t}
-              className={`flex aspect-square w-full max-w-[340px] flex-col items-center justify-center rounded-full px-[14%] text-center xl:max-w-none ${s.tone === "bg-gold-200" ? "bg-gold-200" : "bg-cream-50"} ${i ? "xl:-ml-4" : ""}`}
+              className="flex aspect-square w-full max-w-[340px] flex-col items-center justify-center rounded-full bg-cream-50 px-[14%] text-center xl:max-w-none"
             >
               <span className={`${label} text-gold-700`}>Step {i + 1}</span>
               <h3 className="mt-3 font-display text-2xl leading-tight text-navy-900 xl:text-[1.75rem]">{s.t}</h3>
