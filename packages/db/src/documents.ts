@@ -35,6 +35,8 @@ const iso = (d: Date | string | null) => (d ? new Date(d).toISOString() : null);
 
 export const DOC_KINDS = { results: "Results", report: "Report or remarks", other: "Other record" } as const;
 export type DocKind = keyof typeof DOC_KINDS;
+export type ColumnRoleName = ColumnRole;
+export const COLUMN_ROLES: Record<ColumnRole, string> = { admission: "Admission number", name: "Full name", firstName: "First name", lastName: "Surname", class: "Class (sent to parents)", index: "Row number (ignored)", field: "Value (sent to parents)" };
 export type JobStatus = "review" | "awaiting_approval" | "distributed" | "revoked" | "discarded";
 const ROLES: ColumnRole[] = ["admission", "name", "firstName", "lastName", "class", "index", "field"];
 

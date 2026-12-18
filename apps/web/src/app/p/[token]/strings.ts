@@ -99,6 +99,8 @@ const en = {
     daysAway: "Days not present",
     noAttendance: "No register has been taken yet.",
     resultsNote: "These are the school’s published results for your child only.",
+    schoolRecords: "From the school",
+    learningRecordsNote: "The school checked and approved these. They show your child’s row only.",
     teacherComment: "Teacher’s comment",
   };
 
@@ -200,6 +202,8 @@ const sw: Record<keyof typeof en, string> = {
     daysAway: "Siku ambazo hakuwepo",
     noAttendance: "Bado hakuna mahudhurio yaliyorekodiwa.",
     resultsNote: "Haya ni matokeo yaliyochapishwa na shule kwa ajili ya mtoto wako pekee.",
+    schoolRecords: "Kutoka shuleni",
+    learningRecordsNote: "Shule imekagua na kuidhinisha haya. Yanaonyesha taarifa za mtoto wako pekee.",
     teacherComment: "Maoni ya mwalimu",
   };
 

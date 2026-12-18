@@ -10,7 +10,7 @@ export type Extraction =
   | { ok: true; table: string[][]; method: string; confidence: number; warnings: string[] }
   | { ok: false; error: string; scanned?: boolean };
 
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // Vercel caps a request body at 4.5 MB
 const MAX_UNZIPPED = 40 * 1024 * 1024; // zip-bomb guard
 const MAX_ROWS = 3000;
 const MAX_COLS = 60;
@@ -137,7 +137,7 @@ async function readPdf(bytes: Uint8Array): Promise<Extraction> {
 
 export async function extractTable(fileName: string, bytes: Uint8Array): Promise<Extraction> {
   if (!bytes.length) return { ok: false, error: "The file is empty." };
-  if (bytes.length > MAX_UPLOAD_BYTES) return { ok: false, error: "The file is larger than 5 MB." };
+  if (bytes.length > MAX_UPLOAD_BYTES) return { ok: false, error: "The file is larger than 4 MB. Save it without pictures, or split it by class." };
   const ext = fileName.toLowerCase().split(".").pop() ?? "";
   const zip = bytes[0] === 0x50 && bytes[1] === 0x4b;
   const ole = bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0;

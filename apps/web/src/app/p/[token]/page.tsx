@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { formatDate, formatKes, formatTime } from "@shulife/core";
-import { attendanceSummary, familyEnquiries, familyEvents, familyNotices, getModules, markNoticeRead, publishedResultsFor, type FamilyEvent, type FamilyNotice, type PublishedResult, type Thread } from "@shulife/db";
+import { attendanceSummary, familyDocuments, markDocumentsViewed, type FamilyDocument, familyEnquiries, familyEvents, familyNotices, getModules, markNoticeRead, publishedResultsFor, type FamilyEvent, type FamilyNotice, type PublishedResult, type Thread } from "@shulife/db";
 import { parentView } from "@shulife/demo";
 import { Wordmark } from "@/components/brand";
 import { ENQUIRY_STATUS, ENQUIRY_TAGS, EVENT_KINDS } from "@/lib/comms-labels";
@@ -53,7 +53,11 @@ export default async function FamilyHub({ params, searchParams }: { params: Prom
         const recent = new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10);
         const from = v.term.opening < recent ? v.term.opening : recent;
         const to = v.term.closing > today ? v.term.closing : today;
-        return { results: await publishedResultsFor(c, org, kidIds), attendance: mods.attendance ? await attendanceSummary(c, org, kidIds, from, to) : null };
+        const documents = await familyDocuments(c, org, kidIds);
+        // Record that the family opened the selected child's records (shown to staff as "opened").
+        const shownChild = kidIds.includes(q.child ?? "") ? q.child : kidIds[0];
+        await markDocumentsViewed(c, org, documents.filter((d) => d.learnerId === shownChild).map((d) => d.id));
+        return { results: await publishedResultsFor(c, org, kidIds), attendance: mods.attendance ? await attendanceSummary(c, org, kidIds, from, to) : null, documents };
       })
     : null;
 
@@ -598,11 +602,12 @@ function demoNotices(ns: { id: string; title: string; bodyEn: string; bodySw: st
   return ns.map((n) => ({ id: n.id, title: n.title, bodyEn: n.bodyEn, bodySw: n.bodySw, priority: "routine", category: "general", publishedAt: n.sentAt, expiresAt: null, requiresAck: false, responsePrompt: null, learnerIds: [], readAt: null, acknowledgedAt: null, response: null, past: false }));
 }
 
-function Learning({ v, t, lang, href, child, live, data }: { v: View; t: Str; lang: Lang; href: Href; child?: string; live: boolean; data: { results: PublishedResult[]; attendance: Awaited<ReturnType<typeof attendanceSummary>> | null } | null }) {
+function Learning({ v, t, lang, href, child, live, data }: { v: View; t: Str; lang: Lang; href: Href; child?: string; live: boolean; data: { results: PublishedResult[]; attendance: Awaited<ReturnType<typeof attendanceSummary>> | null; documents: FamilyDocument[] } | null }) {
   if (!live || !data) return <Empty>{t.needsSchool}</Empty>;
   const c = v.children.find((x) => x.id === child) ?? v.children[0];
   const results = data.results.filter((r) => r.learnerId === c.id);
   const att = data.attendance?.get(c.id);
+  const docs = data.documents.filter((d) => d.learnerId === c.id);
   return (
     <div className="space-y-5">
       <h1 className="font-display text-2xl text-navy-900">{t.learning}</h1>
@@ -649,36 +654,60 @@ function Learning({ v, t, lang, href, child, live, data }: { v: View; t: Str; la
         </Section>
       )}
 
-      <Section title={t.results}>
-        {results.length === 0 ? (
-          <Empty>{t.noResults}</Empty>
-        ) : (
+      {docs.length > 0 && (
+        <Section title={t.schoolRecords}>
           <div className="space-y-3">
-            {results.map((r) => {
-              const comment = r.subjects.find((x) => x.comment)?.comment;
-              return (
-                <article key={r.assessmentId} className="rounded-2xl bg-white p-4 ring-1 ring-cream-200">
-                  <h3 className="font-semibold text-navy-900">{r.name}</h3>
-                  <p className="text-xs text-ink-600">{fmtDay(r.publishedAt, lang)} · {t.outOf} {r.maxMarks}</p>
-                  <table className="mt-2 w-full text-sm">
-                    <tbody className="divide-y divide-cream-200">
-                      {r.subjects.map((x) => (
-                        <tr key={x.subjectId}>
-                          <td className="py-1.5 text-navy-900">{x.name}</td>
-                          <td className="py-1.5 text-right tabular-nums">{x.absent ? t.absentMark : x.marks ?? "–"}</td>
-                          <td className="w-16 py-1.5 text-right">{x.band && <span title={x.band.description ?? undefined} className="rounded bg-cream-100 px-1.5 py-0.5 text-xs font-semibold text-navy-900">{x.band.label}</span>}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {comment && <p className="mt-2 rounded-lg bg-cream-50 p-2 text-sm"><span className="text-xs font-semibold text-ink-600">{t.teacherComment}: </span>{comment}</p>}
-                </article>
-              );
-            })}
-            <p className="text-xs text-ink-600">{t.resultsNote}</p>
+            {docs.map((d) => (
+              <article key={d.id} className="rounded-2xl bg-white p-4 ring-1 ring-cream-200">
+                <h3 className="font-semibold text-navy-900">{d.title}</h3>
+                <p className="text-xs text-ink-600">{fmtDay(d.publishedAt, lang)}</p>
+                <dl className="mt-2 divide-y divide-cream-200 text-sm">
+                  {d.fields.map((f, i) => (
+                    <div key={i} className="flex justify-between gap-3 py-1.5">
+                      <dt className="text-navy-900">{f.label}</dt>
+                      <dd className="text-right font-semibold tabular-nums text-navy-900">{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </article>
+            ))}
+            <p className="text-xs text-ink-600">{t.learningRecordsNote}</p>
           </div>
-        )}
-      </Section>
+        </Section>
+      )}
+
+      {(results.length > 0 || docs.length === 0) && (
+        <Section title={t.results}>
+          {results.length === 0 ? (
+            <Empty>{t.noResults}</Empty>
+          ) : (
+            <div className="space-y-3">
+              {results.map((r) => {
+                const comment = r.subjects.find((x) => x.comment)?.comment;
+                return (
+                  <article key={r.assessmentId} className="rounded-2xl bg-white p-4 ring-1 ring-cream-200">
+                    <h3 className="font-semibold text-navy-900">{r.name}</h3>
+                    <p className="text-xs text-ink-600">{fmtDay(r.publishedAt, lang)} · {t.outOf} {r.maxMarks}</p>
+                    <table className="mt-2 w-full text-sm">
+                      <tbody className="divide-y divide-cream-200">
+                        {r.subjects.map((x) => (
+                          <tr key={x.subjectId}>
+                            <td className="py-1.5 text-navy-900">{x.name}</td>
+                            <td className="py-1.5 text-right tabular-nums">{x.absent ? t.absentMark : x.marks ?? "–"}</td>
+                            <td className="w-16 py-1.5 text-right">{x.band && <span title={x.band.description ?? undefined} className="rounded bg-cream-100 px-1.5 py-0.5 text-xs font-semibold text-navy-900">{x.band.label}</span>}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    {comment && <p className="mt-2 rounded-lg bg-cream-50 p-2 text-sm"><span className="text-xs font-semibold text-ink-600">{t.teacherComment}: </span>{comment}</p>}
+                  </article>
+                );
+              })}
+              <p className="text-xs text-ink-600">{t.resultsNote}</p>
+            </div>
+          )}
+        </Section>
+      )}
     </div>
   );
 }
