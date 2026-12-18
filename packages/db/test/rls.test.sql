@@ -209,4 +209,19 @@ commit;
 begin; set local role anon;
 select pg_temp.expect_error('anonymous visitors cannot read bookings', 'select count(*) from demo_requests');
 commit;
+-- Document Intelligence: the uploaded file is server-only; batches stay inside their school
+insert into document_jobs (id, org_id, title, grade_code, file_name, file_type, file_size, sha256, method, confidence, extracted, header_row, headers, roles, uploaded_by)
+values ('aaaaaaaa-0000-0000-0000-0000000000f9', 'aaaaaaaa-0000-0000-0000-000000000000', 'Mid-term', 'G4', 'm.csv', 'csv', 10, 'abc', 'csv', 1, '[]', 0, '{Adm}', '{admission}', '00000000-0000-0000-0000-0000000000d1');
+insert into document_sources (job_id, org_id, bytes) values ('aaaaaaaa-0000-0000-0000-0000000000f9', 'aaaaaaaa-0000-0000-0000-000000000000', '\x00');
+begin; select pg_temp.as_user('00000000-0000-0000-0000-0000000000d1'); set local role authenticated;
+select pg_temp.check('directors see their document batches', (select count(*) from document_jobs), 1);
+select pg_temp.expect_error('uploaded files are never readable by signed-in users', 'select count(*) from document_sources');
+select pg_temp.expect_error('staff cannot write document batches directly', $q$update document_jobs set status = 'distributed'$q$);
+commit;
+begin; select pg_temp.as_user('00000000-0000-0000-0000-0000000000d2'); set local role authenticated;
+select pg_temp.check('other schools cannot see document batches', (select count(*) from document_jobs), 0);
+commit;
+begin; set local role anon;
+select pg_temp.expect_error('anonymous visitors cannot read document records', 'select count(*) from document_records');
+commit;
 \echo ALL RLS TESTS PASSED

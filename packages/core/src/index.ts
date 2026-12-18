@@ -18,3 +18,4 @@ export * from "./audience";
 export * from "./importer";
 export * from "./ingest";
 export * from "./subscription";
+export * from "./docmatch";
