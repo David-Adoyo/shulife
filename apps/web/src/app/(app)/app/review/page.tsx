@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
-import { school } from "@/lib/db";
+import { getPool, school, withDb } from "@/lib/db";
+import { listClaims, type StaffClaim } from "@shulife/db";
+import { closeClaimAction } from "../finance-actions";
 import { formatDate, formatTime } from "@shulife/core";
 import { reviewQueue } from "@shulife/demo";
 import { Card, Empty, KSh, PageTitle } from "@/components/app/ui";
@@ -10,16 +12,31 @@ import { ReviewKeys } from "@/components/app/review-keys";
 
 export const metadata = { title: "Review queue" };
 
-export default async function Review() {
+const FINDING: Record<StaffClaim["finding"], string> = {
+  in_review: "This payment is in the review queue",
+  other_family: "This code is already matched to another family: check before moving it",
+  reversed: "This payment was reversed",
+  not_found: "No payment with this code has reached the school yet",
+  this_family: "Already on this family’s account",
+};
+
+export default async function Review({ searchParams }: { searchParams: Promise<{ error?: string; done?: string; payment?: string }> }) {
+  const q = await searchParams;
   const session = await getSession();
   if (!can.review(session.role)) redirect("/app/");
   const s = await school();
   const queue = reviewQueue(s).filter((p) => !session.campusId || p.campusId === session.campusId);
-  const card = queue[0];
+  // ?payment= opens a specific card (e.g. a payment just moved off another family).
+  const card = (q.payment && queue.find((p) => p.id === q.payment)) || queue[0];
+  const claims = getPool() ? ((await withDb((c) => listClaims(c, s))) ?? []) : [];
+  const claimFor = card ? claims.filter((c) => c.paymentId === card.id) : [];
+  const fam = (id: string) => s.families.find((f) => f.id === id);
 
   return (
     <>
       <PageTitle title="Review queue" sub={queue.length ? `${queue.length} left, about ${Math.max(1, Math.round(queue.length * 0.25))} minutes` : "All caught up"} />
+      {q.error && <p role="alert" className="mb-4 rounded-lg bg-due/10 p-3 text-sm text-due">{q.error}</p>}
+      {q.done === "claim" && <p role="status" className="mb-4 rounded-lg bg-paid/10 p-3 text-sm text-navy-900">The family has been told.</p>}
       {!card ? (
         <Empty title="Every payment is matched" body="New payments Shulife isn’t sure about will appear here, with the most likely families and the reasons." icon={Icon.Check} />
       ) : (
@@ -40,6 +57,20 @@ export default async function Review() {
               </p>
             </div>
 
+            {claimFor.map((cl) => {
+              const f = fam(cl.familyId)!;
+              return (
+                <form key={cl.id} action={resolveCard} className="mt-5 flex flex-wrap items-center gap-4 rounded-xl bg-paid/10 p-4 ring-1 ring-paid/40">
+                  <input type="hidden" name="paymentId" value={card.id} />
+                  <input type="hidden" name="familyId" value={f.id} />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-navy-900">{f.displayName} <span className="rounded bg-cream-100 px-1.5 py-0.5 font-mono text-xs font-normal">{f.code}</span> say they made this payment</p>
+                    <p className="text-sm text-ink-600">Reported {formatDate(new Date(cl.createdAt))}: code {cl.ref}, <KSh cents={cl.amount} strong={false} />{cl.amount !== card.amount ? " (a different amount: check)" : ""}{cl.note ? ` · “${cl.note}”` : ""}</p>
+                  </div>
+                  <button className="rounded-full bg-navy-900 px-4 py-2 text-sm font-semibold text-cream-50">Assign to this family</button>
+                </form>
+              );
+            })}
             <ol className="mt-5 space-y-3">
               {card.suggestions.map((sg, i) => {
                 const fam = s.families.find((f) => f.id === sg.familyId)!;
@@ -82,6 +113,14 @@ export default async function Review() {
                   <kbd className="mr-1 font-mono">N</kbd> Not ours
                 </button>
               </form>
+              <form action={resolveCard} className="flex flex-wrap items-center gap-2">
+                <input type="hidden" name="paymentId" value={card.id} />
+                <select name="familyId" required aria-label="Assign to another family" className="h-10 max-w-[16rem] rounded-full border border-cream-200 bg-white px-3 text-sm">
+                  <option value="">Assign to another family…</option>
+                  {[...s.families].sort((a, b) => a.displayName.localeCompare(b.displayName)).map((f) => <option key={f.id} value={f.id}>{f.displayName} · {f.code}</option>)}
+                </select>
+                <button className="rounded-full px-4 py-2 text-sm font-semibold text-navy-900 ring-1 ring-navy-900">Assign</button>
+              </form>
               <a href={`/app/families/?q=${encodeURIComponent(card.billRef ?? "")}`} className="rounded-full px-4 py-2 text-sm font-semibold text-navy-900 ring-1 ring-cream-200">
                 <kbd className="mr-1 font-mono">F</kbd> Find another family
               </a>
@@ -103,6 +142,29 @@ export default async function Review() {
             <p className="mt-4 text-xs text-ink-600">Each decision teaches Shulife the payer’s phone, so the same payer is recognised next time.</p>
           </Card>
         </div>
+      )}
+      {claims.length > 0 && (
+        <Card title={`Parents who say they’ve paid (${claims.length})`} className="mt-6">
+          <p className="mb-3 text-sm text-ink-600">The parent sees “under review” until the payment is assigned to them or you close the report with a note. They are never told about another family’s payment.</p>
+          <ul className="divide-y divide-cream-200">
+            {claims.map((cl) => {
+              const f = fam(cl.familyId)!;
+              return (
+                <li key={cl.id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-navy-900"><a className="underline decoration-gold-500 underline-offset-4" href={`/app/families/${f.id}/`}>{f.displayName}</a> · code <span className="font-mono">{cl.ref}</span> · <KSh cents={cl.amount} strong={false} />{cl.paidOn ? ` · paid ${cl.paidOn}` : ""}</p>
+                    <p className="text-ink-600">{FINDING[cl.finding]}{cl.finding === "other_family" && cl.paymentId ? <> (<a className="underline" href={`/app/families/${s.payments.find((p) => p.id === cl.paymentId)?.familyId}/`}>open that family</a>)</> : null}{cl.note ? ` · “${cl.note}”` : ""}</p>
+                  </div>
+                  <form action={closeClaimAction} className="flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="id" value={cl.id} />
+                    <input name="note" required minLength={3} maxLength={500} placeholder="Note to the family" aria-label={`Note to ${f.displayName}`} className="h-9 w-64 rounded-lg border border-cream-200 px-2" />
+                    <button className="h-9 rounded-full px-4 font-semibold text-navy-900 ring-1 ring-cream-200">Close</button>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
       )}
     </>
   );

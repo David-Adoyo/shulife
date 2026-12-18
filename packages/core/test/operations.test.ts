@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   adjustSendTime, balanceOf, bankingVariance, buildStatement, capabilities, cashUp, checkTone, clearanceBoard, closeTerm, createRateLimiter, evaluateClearance,
-  formatDate, fromNairobi, groupFamilies, handleInbound, hashMsisdn, kes, mapColumns, maskMsisdn, nextSubscription, normalizeMsisdn, parseBankCsv, parseCommand,
+  formatDate, fromNairobi, groupFamilies, handleInbound, hashMsisdn, kes, mapColumns, maskMsisdn, nextSubscription, normalizeMsisdn, parseBankCsv, parseBankDate, parseBankRows, guessBankColumns, parseCommand,
   parseCsv, parseDarajaC2B, parseStkCallback, planReminders, projectCash, promoteGrade, readReceiptStats, receiptNumber, render, resolveAudience, smsInfo, stillDue,
   teacherView, termCharge, toNairobi, toSmsSafe, unbankedAlerts, validateImport, verifyCode, type FamilyState, type LedgerEntry, type Subscription,
 } from "../src";
@@ -238,6 +238,16 @@ describe("payment ingestion", () => {
     const r = parseBankCsv(csv, { date: 0, reference: 1, description: 2, credit: 4 }, new Set(["FT0"]));
     expect(r.payments.map((p) => p.providerRef)).toEqual(["FT1"]);
     expect(r.duplicates).toEqual(["FT1", "FT0"]);
+  });
+  it("reads Kenyan bank exports: header below a title, day-first dates, commas, zero credits", () => {
+    const csv = "KCB Bank statement,,,,\nAccount 1234,,,,\nTransaction Date,Narrative,Bank Ref,Money Out,Money In\n12/01/2027,ADM 2041 JANET,FT11,,\"45,000.00\"\n13-Jan-27,charges,FT12,200.00,0.00\n14 January 2027,ADM 2042,FT13,,1500\n31/02/2027,bad,FT14,,10";
+    const t = parseCsv(csv);
+    const m = guessBankColumns(t)!;
+    expect(m).toMatchObject({ headerRow: 2, date: 0, description: 1, reference: 2, credit: 4 });
+    const r = parseBankRows(t, m);
+    expect(r.payments.map((p) => [p.providerRef, p.amount, p.paidAt.slice(0, 10)])).toEqual([["FT11", kes(45000), "2027-01-12"], ["FT13", kes(1500), "2027-01-14"]]);
+    expect(r.errors).toEqual([{ row: 7, message: "Unreadable date “31/02/2027”" }]);
+    expect(parseBankDate("2027-01-12")?.toISOString()).toBe("2027-01-12T09:00:00.000Z");
   });
 });
 

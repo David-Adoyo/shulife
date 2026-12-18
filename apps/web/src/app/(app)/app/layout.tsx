@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getPool, school, withDb } from "@/lib/db";
-import { commsCounts, getModules } from "@shulife/db";
+import { commsCounts, financeCounts, getModules } from "@shulife/db";
 import { reviewQueue, currentTerm } from "@shulife/demo";
 import { Mark } from "@/components/brand";
 import { Icon } from "@/components/icons";
@@ -25,6 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const term = currentTerm(s);
   const comms = getPool() ? await withDb((c) => commsCounts(c, s.org.id)) : null;
   const modules = getPool() ? await withDb((c) => getModules(c, s.org.id)) : null;
+  const finance = getPool() && can.requestFinance(session.role) ? await withDb((c) => financeCounts(c, s.org.id)) : null;
   const shortName = (n: string) => n.replace(`${s.org.name}, `, "").replace(`${s.org.name} `, "");
   const queue = reviewQueue(s).length;
   const money = can.seeMoney(session.role);
@@ -32,7 +33,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/app/", label: "Home", icon: Icon.Chart, show: money },
     { href: "/app/families/", label: "Families", icon: Icon.Users, show: money },
     { href: "/app/payments/", label: "Payments", icon: Icon.Receipt, show: money },
-    { href: "/app/review/", label: "Review queue", icon: Icon.Match, show: can.review(session.role), badge: queue },
+    { href: "/app/review/", label: "Review queue", icon: Icon.Match, show: can.review(session.role), badge: queue + (finance?.claims ?? 0) },
+    { href: "/app/approvals/", label: "Approvals", icon: Icon.Shield, show: Boolean(finance) && can.requestFinance(session.role), badge: finance ? (can.approveFinance(session.role) ? finance.pending : 0) + finance.refundsToPay : 0 },
     { href: "/app/fees/", label: "Fees", icon: Icon.Book, show: money },
     { href: "/app/notices/", label: "Notices", icon: Icon.Bell, show: can.sendNotice(session.role), badge: comms && can.approveNotice(session.role) ? comms.awaitingApproval : 0 },
     { href: "/app/calendar/", label: "Calendar", icon: Icon.Calendar, show: Boolean(comms) },

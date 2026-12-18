@@ -7,7 +7,7 @@ import { kes, resolveAudience, checkTone } from "@shulife/core";
 import { ingest, resetSchool, resolveReview, type Payment } from "@shulife/demo";
 import { can, getSession, ROLES, type Role } from "@/lib/session";
 import { withDb, school, writeStep } from "@/lib/db";
-import { persistIngest, persistResolution } from "@shulife/db";
+import { persistIngest, persistResolution, refreshClaims } from "@shulife/db";
 
 export async function setRole(formData: FormData) {
   const role = String(formData.get("role")) as Role;
@@ -37,9 +37,12 @@ export async function resolveCard(formData: FormData) {
   const family = formData.get("familyId");
   await writeStep(async (s) => {
     const n = s.ledger.length;
+    if (family && !s.families.some((f) => f.id === String(family))) throw new Error("Unknown family");
     const p = resolveReview(s, id, family ? { familyId: String(family) } : { notOurs: true });
     const entries = s.ledger.slice(n);
     await withDb((c) => persistResolution(c, s, p, entries));
+    // A parent who reported this payment now sees it as received.
+    if (p.familyId) await withDb((c) => refreshClaims(c, s));
   });
   revalidatePath("/app", "layout");
 }

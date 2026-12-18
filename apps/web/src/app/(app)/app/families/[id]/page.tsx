@@ -1,5 +1,8 @@
 import { notFound, redirect } from "next/navigation";
-import { school } from "@/lib/db";
+import { getPool, school, withDb } from "@/lib/db";
+import { FINANCE_KINDS, listFinanceRequests } from "@shulife/db";
+import { requestFinanceAction } from "../../finance-actions";
+import { DONE, STATUS } from "../../approvals/labels";
 import { formatDate, formatTime, gradeName } from "@shulife/core";
 import { familyDetail } from "@shulife/demo";
 import { Card, KSh, MatchBadge, PageTitle, Pill, SplitBar, balancePill } from "@/components/app/ui";
@@ -19,16 +22,19 @@ const TEMPLATE_LABEL: Record<string, string> = {
   plan_instalment: "Plan instalment",
 };
 
-export default async function FamilyPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ receipt?: string; tab?: string }> }) {
+export default async function FamilyPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ receipt?: string; tab?: string; done?: string; error?: string }> }) {
   const session = await getSession();
   if (!can.seeMoney(session.role)) redirect("/app/clearance/");
   const { id } = await params;
-  const { receipt, tab } = await searchParams;
+  const { receipt, tab, done, error } = await searchParams;
   const s = await school();
   const d = familyDetail(s, id);
   if (!d) notFound();
   const active = d.kids.find((k) => k.learner.id === tab) ?? d.kids[0];
   const parentLink = `/p/${signParentToken(d.family.id)}/`;
+  const finance = Boolean(getPool()) && can.requestFinance(session.role);
+  const requests = finance ? ((await withDb((c) => listFinanceRequests(c, s.org.id, { familyId: d.family.id }))) ?? []) : [];
+  const here = `/app/families/${d.family.id}/`;
 
   return (
     <>
@@ -36,6 +42,8 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
         <Icon.Arrow className="size-4 rotate-180" /> Families
       </a>
       <PageTitle title={d.family.displayName} sub={`${d.family.code} · prefers ${d.family.lang === "sw" ? "Kiswahili" : "English"}`} action={<a href={parentLink} className="rounded-full bg-gold-400 px-4 py-2 text-sm font-semibold text-navy-950">Open parent view</a>} />
+      {error && <p role="alert" className="mb-5 rounded-xl bg-due/10 px-4 py-3 text-sm text-due">{error}</p>}
+      {done && DONE[done] && <p role="status" className="mb-5 rounded-xl bg-paid/10 px-4 py-3 text-sm text-navy-900">{DONE[done]} {done === "requested" && <a className="font-semibold underline" href="/app/approvals/">See approvals</a>}</p>}
       {receipt && (
         <p role="status" className="mb-5 rounded-xl bg-paid/10 px-4 py-3 text-sm font-semibold text-paid">
           Receipt {receipt} recorded and sent to the family.
@@ -140,6 +148,63 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
             )}
             <p className="mt-3 text-xs text-ink-600">Never in quiet hours, at most {s.org.maxPerWeek} a week, and they stop the moment the family pays.</p>
           </Card>
+
+          {finance && (
+            <Card title="Request a change">
+              <form action={requestFinanceAction} className="grid gap-3 sm:grid-cols-2">
+                <input type="hidden" name="family" value={d.family.id} />
+                <input type="hidden" name="back" value={here} />
+                <label className="text-sm sm:col-span-2">
+                  <span className="font-semibold text-navy-900">What is needed</span>
+                  <select name="kind" required className="mt-1 h-11 w-full rounded-lg border border-cream-200 px-3">
+                    <option value="waiver">Waiver or discount (lowers what a child owes)</option>
+                    <option value="charge">Extra charge (adds to a child’s current invoice)</option>
+                    <option value="credit_apply">Use the family’s credit on fees</option>
+                    <option value="refund">Refund the family’s credit</option>
+                  </select>
+                </label>
+                <label className="text-sm">
+                  <span className="font-semibold text-navy-900">Child <span className="font-normal text-ink-600">(waiver, charge)</span></span>
+                  <select name="learner" className="mt-1 h-11 w-full rounded-lg border border-cream-200 px-3">
+                    {d.kids.map((k) => <option key={k.learner.id} value={k.learner.id}>{k.learner.firstName} {k.learner.lastName}</option>)}
+                  </select>
+                </label>
+                <label className="text-sm">
+                  <span className="font-semibold text-navy-900">Fee item <span className="font-normal text-ink-600">(charge)</span></span>
+                  <select name="feeItem" className="mt-1 h-11 w-full rounded-lg border border-cream-200 px-3">
+                    {s.feeItems.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+                  </select>
+                </label>
+                <label className="text-sm">
+                  <span className="font-semibold text-navy-900">Amount (KSh)</span>
+                  <input name="amount" required inputMode="decimal" pattern="[0-9,]+(\.[0-9]{1,2})?" className="mt-1 h-11 w-full rounded-lg border border-cream-200 px-3" placeholder="5,000" />
+                </label>
+                <label className="text-sm">
+                  <span className="font-semibold text-navy-900">Evidence <span className="font-normal text-ink-600">(optional)</span></span>
+                  <input name="evidence" maxLength={300} className="mt-1 h-11 w-full rounded-lg border border-cream-200 px-3" placeholder="e.g. Board minute 12/2027" />
+                </label>
+                <label className="text-sm sm:col-span-2">
+                  <span className="font-semibold text-navy-900">Reason</span>
+                  <input name="reason" required minLength={3} maxLength={500} className="mt-1 h-11 w-full rounded-lg border border-cream-200 px-3" placeholder="Why is this needed?" />
+                </label>
+                <button className="h-11 rounded-full bg-navy-900 font-semibold text-cream-50 sm:col-span-2">Send for approval</button>
+                <p className="text-xs text-ink-600 sm:col-span-2">The director or head teacher approves, and never the person who asked. Nothing changes on the statement until then. A refund is paid by the school through its own bank or M-Pesa.</p>
+              </form>
+              {requests.length > 0 && (
+                <ul className="mt-4 divide-y divide-cream-200 border-t border-cream-200 text-sm">
+                  {requests.slice(0, 8).map((r) => (
+                    <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                      <span>
+                        <b className="text-navy-900">{FINANCE_KINDS[r.kind]}</b> · <KSh cents={r.amount} strong={false} />
+                        <span className="block text-xs text-ink-600">“{r.reason}” · {formatDate(new Date(r.requestedAt))}</span>
+                      </span>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
 
           {can.manualReceipt(session.role) && (
             <Card title="Record cash, cheque or bank slip">
@@ -248,6 +313,21 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
                   <div className="mt-2">
                     <SplitBar parts={p.split.map((x) => ({ name: x.name, amount: x.amount }))} credit={p.credit} />
                   </div>
+                  {finance && p.matchStatus !== "reversed" && (
+                    <details className="mt-2 text-sm">
+                      <summary className="cursor-pointer text-xs font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4">Reverse or move this payment</summary>
+                      <form action={requestFinanceAction} className="mt-2 flex flex-wrap items-center gap-2">
+                        <input type="hidden" name="payment" value={p.id} />
+                        <input type="hidden" name="back" value={here} />
+                        <select name="kind" aria-label="What happened to this payment" className="h-9 rounded-lg border border-cream-200 bg-white px-2 text-sm">
+                          <option value="reallocate">It belongs to another family</option>
+                          <option value="reversal">It never arrived or bounced</option>
+                        </select>
+                        <input name="reason" required minLength={3} maxLength={500} placeholder="Reason" aria-label="Reason" className="h-9 w-56 rounded-lg border border-cream-200 px-2 text-sm" />
+                        <button className="h-9 rounded-full px-4 text-sm font-semibold text-navy-900 ring-1 ring-navy-900">Send for approval</button>
+                      </form>
+                    </details>
+                  )}
                 </li>
               ))}
             </ul>

@@ -98,6 +98,9 @@ export const can = {
   /** Document Intelligence (§9): class teachers upload for their own classes; director or head approve. */
   documents: (r: Role) => r === "director" || r === "head" || r === "class_teacher",
   approveDocuments: (r: Role) => r === "director" || r === "head",
+  /** Finance controls (§10.9): finance staff ask, the director or head approve; never the same person. */
+  requestFinance: (r: Role) => r === "director" || r === "head" || r === "bursar",
+  approveFinance: (r: Role) => r === "director" || r === "head",
 };
 
 /* ---------- Parent links: signed, expiring, no password (§4.5) ---------- */

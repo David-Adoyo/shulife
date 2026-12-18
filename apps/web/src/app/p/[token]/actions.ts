@@ -1,8 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { acknowledgeNotice, openEnquiry, parentReply, respondToEvent } from "@shulife/db";
-import { orgForFamily, withDb } from "@/lib/db";
+import { acknowledgeNotice, createClaim, openEnquiry, parentReply, respondToEvent } from "@shulife/db";
+import { kes } from "@shulife/core";
+import { orgForFamily, school, withDb } from "@/lib/db";
 import { verifyParentToken } from "@/lib/session";
 
 /**
@@ -74,4 +75,26 @@ export async function replyAction(f: FormData) {
     ok = false;
   }
   redirect(p.back(`tab=enquiries&t=${id}${ok ? "&done=sent" : "&error=1"}`));
+}
+
+/** "I've paid but it isn't showing": recorded for the school to check. */
+export async function claimAction(f: FormData) {
+  const p = await family(f);
+  let amount = 0;
+  try {
+    amount = kes(text(f, "amount", 20) || "0");
+  } catch {
+    amount = 0;
+  }
+  const paidOn = /^\d{4}-\d{2}-\d{2}$/.test(text(f, "paidOn", 10)) ? text(f, "paidOn", 10) : null;
+  let result = "error=claim";
+  try {
+    const s = await school(p.org);
+    const r = await withDb((c) => createClaim(c, s, p.familyId, { ref: text(f, "ref", 40), amount, paidOn, note: text(f, "note", 500) || null }));
+    result = r?.status === "matched" ? `done=claim_matched${r.receiptNo ? `&receipt=${encodeURIComponent(r.receiptNo)}` : ""}` : "done=claim";
+  } catch (e) {
+    const m = (e as Error).message;
+    result = m === "too_many" ? "error=claims" : m === "amount" ? "error=amount" : "error=claim";
+  }
+  redirect(p.back(`tab=fees&${result}#claims`));
 }

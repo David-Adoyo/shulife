@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { formatDate, formatKes, formatTime } from "@shulife/core";
-import { attendanceSummary, familyDocuments, markDocumentsViewed, type FamilyDocument, familyEnquiries, familyEvents, familyNotices, getModules, markNoticeRead, publishedResultsFor, type FamilyEvent, type FamilyNotice, type PublishedResult, type Thread } from "@shulife/db";
+import { attendanceSummary, familyClaims, familyRefunds, type FamilyClaim, familyDocuments, markDocumentsViewed, type FamilyDocument, familyEnquiries, familyEvents, familyNotices, getModules, markNoticeRead, publishedResultsFor, type FamilyEvent, type FamilyNotice, type PublishedResult, type Thread } from "@shulife/db";
 import { parentView } from "@shulife/demo";
 import { Wordmark } from "@/components/brand";
 import { ENQUIRY_STATUS, ENQUIRY_TAGS, EVENT_KINDS } from "@/lib/comms-labels";
 import { getPool, orgForFamily, schoolForFamily, UUID_RE, withDb } from "@/lib/db";
 import { verifyParentToken } from "@/lib/session";
-import { acknowledgeAction, newEnquiryAction, replyAction, rsvpAction } from "./actions";
+import { acknowledgeAction, claimAction, newEnquiryAction, replyAction, rsvpAction } from "./actions";
 import { T, type Lang } from "./strings";
 
 /**
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Family Hub", robots: { index: false 
 export const dynamic = "force-dynamic";
 
 type Tab = "home" | "updates" | "calendar" | "learning" | "fees" | "enquiries";
-type Q = { lang?: string; tab?: string; n?: string; t?: string; child?: string; new?: string; done?: string; error?: string };
+type Q = { lang?: string; tab?: string; n?: string; t?: string; child?: string; new?: string; done?: string; error?: string; receipt?: string };
 
 export default async function FamilyHub({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<Q> }) {
   const { token } = await params;
@@ -61,6 +61,11 @@ export default async function FamilyHub({ params, searchParams }: { params: Prom
       })
     : null;
 
+  // Fees: the family's own payment reports and approved refunds.
+  const money = org && tab === "fees"
+    ? await withDb(async (c) => ({ claims: await familyClaims(c, s, familyId), refunds: await familyRefunds(c, org, familyId) }))
+    : null;
+
   const href = (query: Record<string, string | undefined>) => {
     const p = new URLSearchParams({ lang, ...Object.fromEntries(Object.entries(query).filter(([, x]) => x !== undefined)) as Record<string, string> });
     return `/p/${token}/?${p.toString()}`;
@@ -88,8 +93,8 @@ export default async function FamilyHub({ params, searchParams }: { params: Prom
       </header>
 
       <main className="px-4 pt-5">
-        {q.done && <Banner tone="ok">{q.done === "ack" ? t.ackDone : q.done === "rsvp" ? t.rsvpDone : t.sentDone}</Banner>}
-        {q.error && <Banner tone="err">{q.error === "short" ? t.tooShort : t.notAvailable}</Banner>}
+        {q.done && <Banner tone="ok">{q.done === "ack" ? t.ackDone : q.done === "rsvp" ? t.rsvpDone : q.done === "claim" ? t.claimDone : q.done === "claim_matched" ? `${t.claimMatched}${q.receipt ? ` (${q.receipt})` : ""}` : t.sentDone}</Banner>}
+        {q.error && <Banner tone="err">{q.error === "short" ? t.tooShort : q.error === "claim" ? t.claimError : q.error === "claims" ? t.claimsError : q.error === "amount" ? t.amountError : t.notAvailable}</Banner>}
 
         {tab === "home" && (
           <div className="space-y-5">
@@ -178,7 +183,7 @@ export default async function FamilyHub({ params, searchParams }: { params: Prom
 
         {tab === "learning" && <Learning v={v} t={t} lang={lang} href={href} child={q.child} live={live} data={learning} />}
 
-        {tab === "fees" && <Fees v={v} t={t} k={k} lang={lang} token={token} href={href} child={q.child} />}
+        {tab === "fees" && <Fees v={v} t={t} k={k} lang={lang} token={token} href={href} child={q.child} money={money} hidden={hidden} />}
 
         {tab === "enquiries" && <Enquiries threads={threads} q={q} t={t} lang={lang} href={href} hidden={hidden} live={live} />}
       </main>
@@ -305,7 +310,7 @@ function FeeSummary({ v, t, k, href }: { v: View; t: Str; k: (c: number) => stri
   );
 }
 
-function Fees({ v, t, k, lang, token, href, child }: { v: View; t: Str; k: (c: number) => string; lang: Lang; token: string; href: Href; child?: string }) {
+function Fees({ v, t, k, lang, token, href, child, money, hidden }: { v: View; t: Str; k: (c: number) => string; lang: Lang; token: string; href: Href; child?: string; money: { claims: FamilyClaim[]; refunds: Awaited<ReturnType<typeof familyRefunds>> } | null; hidden: { token: string; lang: Lang } }) {
   const c = v.children.find((x) => x.id === child) ?? v.children[0];
   const net = Math.max(0, v.outstanding - v.credit);
   return (
@@ -330,6 +335,12 @@ function Fees({ v, t, k, lang, token, href, child }: { v: View; t: Str; k: (c: n
             <dd className="font-display text-xl text-navy-900">{net > 0 ? k(net) : t.allPaid}</dd>
           </div>
         </dl>
+        {money?.refunds.map((r, i) => (
+          <p key={i} className="mt-2 flex justify-between gap-3 text-sm text-navy-900">
+            <span>{r.status === "paid" ? t.refundPaid : t.refundApproved}{r.paidAt ? ` · ${fmtDay(r.paidAt, lang)}` : ""}</span>
+            <b>{k(r.amount)}</b>
+          </p>
+        ))}
         <p className="mt-3 text-xs leading-relaxed text-ink-600">{t.recordsNote}</p>
       </div>
 
@@ -356,6 +367,36 @@ function Fees({ v, t, k, lang, token, href, child }: { v: View; t: Str; k: (c: n
         </ul>
         <p className="mt-3 text-xs text-ink-600">{t.receiptNote}</p>
       </div>
+
+      {money && (
+        <div id="claims" className="scroll-mt-20 rounded-2xl bg-white p-5 ring-1 ring-cream-200">
+          <h2 className="font-semibold text-navy-900">{t.paidNotShowing}</h2>
+          <p className="mt-1 text-sm text-ink-600">{t.paidNotShowingHelp}</p>
+          {money.claims.length > 0 && (
+            <ul className="mt-3 space-y-2 text-sm">
+              {money.claims.map((c) => (
+                <li key={c.id} className="rounded-lg bg-cream-50 px-3 py-2">
+                  <div className="flex justify-between gap-3">
+                    <span className="font-mono text-navy-900">{c.ref} · {k(c.amount)}</span>
+                    <span className={`text-xs font-semibold ${c.status === "matched" ? "text-paid" : c.status === "closed" ? "text-ink-600" : "text-gold-700"}`}>{c.status === "matched" ? t.claimReceived : c.status === "closed" ? t.claimClosed : t.claimUnderReview}</span>
+                  </div>
+                  {c.receiptNo && <p className="text-xs text-ink-600">{c.receiptNo}</p>}
+                  {c.staffNote && <p className="mt-1 text-xs text-navy-900">{c.staffNote}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <form action={claimAction} className="mt-3 grid grid-cols-2 gap-2">
+            <input type="hidden" name="token" value={hidden.token} />
+            <input type="hidden" name="lang" value={hidden.lang} />
+            <label className="col-span-2 text-xs font-semibold text-navy-900">{t.txCode}<input name="ref" required minLength={6} maxLength={30} autoCapitalize="characters" autoComplete="off" placeholder="QKA1B2C3D4" className="mt-1 block h-11 w-full rounded-lg border border-cream-200 px-3 font-mono text-base uppercase" /></label>
+            <label className="text-xs font-semibold text-navy-900">{t.amountPaid}<input name="amount" required inputMode="decimal" className="mt-1 block h-11 w-full rounded-lg border border-cream-200 px-3 text-base" /></label>
+            <label className="text-xs font-semibold text-navy-900">{t.datePaid}<input name="paidOn" type="date" className="mt-1 block h-11 w-full rounded-lg border border-cream-200 px-2 text-base" /></label>
+            <label className="col-span-2 text-xs font-semibold text-navy-900">{t.noteOptional}<input name="note" maxLength={500} className="mt-1 block h-11 w-full rounded-lg border border-cream-200 px-3 text-base" /></label>
+            <button className="col-span-2 h-11 rounded-full bg-navy-900 text-sm font-semibold text-cream-50">{t.sendToSchool}</button>
+          </form>
+        </div>
+      )}
 
       {v.plan && (
         <div className="rounded-2xl bg-white p-5 ring-1 ring-cream-200">

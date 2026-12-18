@@ -14,10 +14,10 @@ const CHANNELS = [
   ["manual", "Cash & cheques"],
 ] as const;
 
-export default async function Payments({ searchParams }: { searchParams: Promise<{ channel?: string }> }) {
+export default async function Payments({ searchParams }: { searchParams: Promise<{ channel?: string; imported?: string; review?: string; dup?: string }> }) {
   const session = await getSession();
   if (!can.seeMoney(session.role)) redirect("/app/clearance/");
-  const { channel = "all" } = await searchParams;
+  const { channel = "all", imported, review, dup } = await searchParams;
   const s = await school();
   const term = currentTerm(s);
   const all = s.payments.filter((p) => p.termId === term.id && (!session.campusId || p.campusId === session.campusId));
@@ -32,7 +32,22 @@ export default async function Payments({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageTitle title="Payments" sub={`${term.name} · every payment lands in the school’s own account`} />
+      <PageTitle
+        title="Payments"
+        sub={`${term.name} · every payment lands in the school’s own account`}
+        action={
+          can.manualReceipt(session.role) ? (
+            <a href="/app/payments/import/" className="rounded-full bg-navy-900 px-4 py-2 text-sm font-semibold text-cream-50">
+              Import bank statement
+            </a>
+          ) : undefined
+        }
+      />
+      {imported !== undefined && (
+        <p className="mb-4 rounded-xl bg-paid/10 p-4 text-sm text-navy-900">
+          Bank statement imported: <b>{imported}</b> receipted automatically, <b>{review ?? 0}</b> sent to the review queue{Number(dup) > 0 ? `, ${dup} already imported and skipped` : ""}.
+        </p>
+      )}
       <div className="mb-5 grid gap-3 sm:grid-cols-4">
         <Kpi label="This term" value={all.filter((p) => p.familyId).length} hint="payments matched" />
         <Kpi label="Bank imports" value={all.filter((p) => p.channel === "bank_import").length} hint="same matching as M-Pesa" />
