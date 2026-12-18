@@ -134,12 +134,12 @@ export function Header() {
       }`}
       onMouseLeave={leave}
     >
-      <div className="mx-auto flex h-[72px] w-full max-w-[1240px] items-center gap-8 px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto flex h-[72px] w-full max-w-[1520px] items-center gap-6 px-5 sm:px-8 lg:px-10">
         <a href="/" className="shrink-0" aria-label="Shulife home">
           <Wordmark size="md" className="max-sm:h-6" />
         </a>
 
-        <nav aria-label="Main" className="hidden flex-1 items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="ml-auto hidden items-center gap-0.5 rounded-full bg-cream-100 p-1 lg:flex">
           {menus.map((m) => (
             <button
               key={m.id}
@@ -148,8 +148,8 @@ export function Header() {
               aria-controls={`menu-${m.id}`}
               onMouseEnter={() => enter(m.id)}
               onClick={() => setOpen(open === m.id ? null : m.id)}
-              className={`inline-flex h-11 items-center gap-1 rounded-full px-4 text-[0.95rem] font-semibold transition-colors ${
-                open === m.id ? "bg-navy-900 text-cream-50" : "text-navy-900 hover:bg-navy-50"
+              className={`inline-flex h-10 items-center gap-1 rounded-full px-4 text-[0.92rem] font-medium transition-colors ${
+                open === m.id ? "bg-navy-900 text-cream-50" : "text-navy-900 hover:bg-cream-200"
               }`}
             >
               {m.label}
@@ -161,24 +161,22 @@ export function Header() {
               key={l.label}
               href={l.href}
               onMouseEnter={() => setOpen(null)}
-              className="inline-flex h-11 items-center rounded-full px-4 text-[0.95rem] font-semibold text-navy-900 transition-colors hover:bg-navy-50"
+              className="inline-flex h-10 items-center rounded-full px-4 text-[0.92rem] font-medium text-navy-900 transition-colors hover:bg-cream-200"
             >
               {l.label}
             </a>
           ))}
         </nav>
 
-        <div className="ml-auto hidden items-center gap-3 lg:flex">
-          <a
-            href="/login/"
-            className="inline-flex h-11 items-center rounded-full border-2 border-navy-900 px-5 text-[0.95rem] font-semibold text-navy-900 transition hover:bg-navy-900 hover:text-cream-50"
-          >
+        <div className="hidden items-center gap-2 lg:flex">
+          <a href="/login/" className="inline-flex h-12 items-center rounded-full px-4 text-[0.92rem] font-medium text-navy-900 underline-offset-4 hover:underline">
             Log in
           </a>
           <a
             href="/book-demo/"
-            className="inline-flex h-11 items-center rounded-full bg-navy-900 px-5 text-[0.95rem] font-semibold text-cream-50 transition hover:bg-navy-700"
+            className="group inline-flex h-12 items-center gap-3 rounded-full bg-gold-200 px-5 text-[0.95rem] font-semibold text-navy-950 transition hover:bg-gold-300"
           >
+            <span aria-hidden className="size-2 rounded-full bg-navy-900 transition-transform group-hover:scale-150" />
             Book a demo
           </a>
         </div>
@@ -201,15 +199,15 @@ export function Header() {
           className="absolute inset-x-0 top-full hidden border-t border-navy-900/5 bg-cream-50 shadow-[0_30px_60px_-20px_rgb(9_15_36/0.25)] lg:block"
           onMouseEnter={() => enter(active.id)}
         >
-          <div className="mx-auto grid max-w-[1240px] grid-cols-[1.1fr_2.4fr] gap-12 px-12 py-10">
-            <div className="rounded-3xl bg-navy-900 p-8 text-cream-50">
+          <div className="mx-auto grid max-w-[1520px] grid-cols-[1.1fr_2.4fr] gap-12 px-10 py-10">
+            <div className="rounded-[30px] bg-gold-200 p-8 text-navy-950">
               <p className="font-display text-3xl">{active.heading}</p>
-              <p className="mt-3 text-[0.95rem] leading-relaxed text-cream-100/80">{active.intro}</p>
+              <p className="mt-3 text-[0.95rem] leading-relaxed text-navy-900/80">{active.intro}</p>
               <div className="mt-6 flex flex-col gap-2">
                 {active.footer.map((l) => (
-                  <a key={l.label} href={l.href} onClick={() => setOpen(null)} className="group inline-flex items-center gap-2 font-semibold text-gold-300 hover:text-gold-200">
+                  <a key={l.label} href={l.href} onClick={() => setOpen(null)} className="group inline-flex items-center gap-3 font-mono text-[0.8rem] uppercase tracking-[0.04em] text-navy-950 underline underline-offset-[5px]">
+                    <span aria-hidden className="size-2.5 rounded-full bg-navy-900 transition-transform group-hover:scale-125" />
                     {l.label}
-                    <Icon.Arrow className="size-4 transition-transform group-hover:translate-x-1" />
                   </a>
                 ))}
               </div>
@@ -217,7 +215,7 @@ export function Header() {
             <div className="grid grid-cols-3 gap-8">
               {active.columns.map((c) => (
                 <div key={c.title}>
-                  <p className="mb-4 text-sm font-semibold text-gold-700">{c.title}</p>
+                  <p className="mb-4 font-mono text-[0.75rem] uppercase tracking-[0.06em] text-gold-700">{c.title}</p>
                   <ul className="space-y-1">
                     {c.links.map((l) => (
                       <li key={l.label}>
@@ -264,10 +262,11 @@ export function Header() {
             </a>
           ))}
           <div className="mt-8 grid gap-3">
-            <a href="/book-demo/" onClick={() => setMobile(false)} className="inline-flex h-12 items-center justify-center rounded-full bg-navy-900 font-semibold text-cream-50">
+            <a href="/book-demo/" onClick={() => setMobile(false)} className="inline-flex h-12 items-center justify-center gap-3 rounded-full bg-gold-200 font-semibold text-navy-950">
+              <span aria-hidden className="size-2 rounded-full bg-navy-900" />
               Book a demo
             </a>
-            <a href="/login/" onClick={() => setMobile(false)} className="inline-flex h-12 items-center justify-center rounded-full border-2 border-navy-900 font-semibold text-navy-900">
+            <a href="/login/" onClick={() => setMobile(false)} className="inline-flex h-12 items-center justify-center rounded-full border border-navy-900/25 font-semibold text-navy-900">
               Log in
             </a>
           </div>

@@ -1,7 +1,5 @@
 import { site } from "@/lib/site";
-import { Wordmark } from "./brand";
-import { Icon } from "./icons";
-import { Container } from "./ui";
+import { Mark, Wordmark } from "./brand";
 
 const columns = [
   { title: "Schools", links: [["How it works", "/how-it-works/"], ["Features", "/features/"], ["For directors", "/for-directors/"], ["For bursars", "/for-bursars/"], ["Pricing", "/pricing/"]] },
@@ -18,17 +16,18 @@ export function Footer() {
   ].filter(Boolean) as { label: string; href: string }[];
 
   return (
-    <footer className="bg-navy-950 text-cream-100">
-      <Container className="py-16 sm:py-20">
-        <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
+    <footer className="mt-24 bg-gold-200 text-navy-950 sm:mt-32">
+      <div className="mx-auto w-full max-w-[1520px] px-5 py-14 sm:px-10 sm:py-16 lg:px-16">
+        <div className="grid gap-12 lg:grid-cols-[1fr_3fr_auto]">
           <div>
-            <Wordmark tone="cream" size="lg" />
-            <p className="mt-6 max-w-xs leading-relaxed text-cream-100/70">School fees collection and parent communication for Kenyan private schools.</p>
+            <a href="/" aria-label="Shulife home" className="inline-block">
+              <Mark className="h-14 w-auto" />
+            </a>
             {contacts.length > 0 && (
-              <ul className="mt-6 space-y-2 text-sm">
+              <ul className="mt-8 space-y-2 text-sm">
                 {contacts.map((c) => (
                   <li key={c.href}>
-                    <a href={c.href} className="hover:text-gold-300">
+                    <a href={c.href} className="hover:underline">
                       {c.label}
                     </a>
                   </li>
@@ -39,11 +38,11 @@ export function Footer() {
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">
             {columns.map((c) => (
               <div key={c.title}>
-                <p className="text-sm font-semibold text-gold-300">{c.title}</p>
-                <ul className="mt-5 space-y-3">
+                <p className="text-[0.95rem] font-bold">{c.title}</p>
+                <ul className="mt-5 space-y-2.5">
                   {c.links.map(([label, href]) => (
                     <li key={label}>
-                      <a href={href} className="text-cream-100/80 transition hover:text-cream-50">
+                      <a href={href} className="text-[0.95rem] text-navy-900 underline-offset-4 hover:underline">
                         {label}
                       </a>
                     </li>
@@ -52,25 +51,25 @@ export function Footer() {
               </div>
             ))}
           </div>
+          <div className="lg:text-right">
+            <Wordmark size="lg" />
+          </div>
         </div>
 
-        <div className="mt-16 flex flex-wrap items-center justify-between gap-6 border-t border-cream-50/10 pt-8">
-          <p className="inline-flex items-center gap-2 text-sm font-semibold">
-            <Icon.Globe className="size-5 text-gold-300" />
-            Kenya · English | Kiswahili
-          </p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-cream-100/70">
-            <li><a href="/legal/privacy/" className="hover:text-cream-50">Privacy</a></li>
-            <li><a href="/legal/terms/" className="hover:text-cream-50">Terms</a></li>
-            <li><a href="/legal/dpa/" className="hover:text-cream-50">Data processing</a></li>
-            <li><a href="/security/" className="hover:text-cream-50">Security</a></li>
+        <div className="mt-16 flex flex-wrap items-center justify-between gap-6 border-t border-navy-900/15 pt-8 text-sm">
+          <p className="font-mono text-[0.75rem] uppercase tracking-[0.06em]">Kenya · English | Kiswahili</p>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            <li><a href="/legal/privacy/" className="hover:underline">Privacy</a></li>
+            <li><a href="/legal/terms/" className="hover:underline">Terms</a></li>
+            <li><a href="/legal/dpa/" className="hover:underline">Data processing</a></li>
+            <li><a href="/security/" className="hover:underline">Security</a></li>
           </ul>
         </div>
-        <div className="mt-6 flex flex-wrap justify-between gap-4 text-xs text-cream-100/50">
+        <div className="mt-6 flex flex-wrap justify-between gap-4 text-xs text-navy-900/70">
           <p>© {new Date().getFullYear()} Shulife</p>
           {site.odpcRegNo && <p>Registered with the ODPC · {site.odpcRegNo}</p>}
         </div>
-      </Container>
+      </div>
     </footer>
   );
 }

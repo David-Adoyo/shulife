@@ -1,5 +1,5 @@
 import { Icon } from "./icons";
-import { Button, Container } from "./ui";
+import { DotLink, Panel } from "./ui";
 
 /* Reusable marketing blocks shared by the home page and inner pages. */
 
@@ -55,18 +55,14 @@ export function PlansCarousel() {
 
 export function NoApp() {
   return (
-    <section className="pb-24 sm:pb-28">
-      <Container>
-        <div className="grid items-center gap-10 rounded-2xl bg-gold-300 p-8 sm:p-14 lg:grid-cols-2">
+    <section className="pt-24 sm:pt-32">
+      <Panel>
+        <div className="grid items-center gap-10 rounded-[22px] bg-cream-200 px-5 py-14 sm:rounded-[30px] sm:px-10 sm:py-20 lg:grid-cols-2 lg:px-16">
           <div>
-            <p className="text-[0.95rem] font-semibold text-navy-800">Parents</p>
+            <p className="font-mono text-[0.75rem] uppercase tracking-[0.06em] text-gold-700">Parents</p>
             <h2 className="mt-3 font-display text-4xl leading-[1.08] text-navy-950 sm:text-5xl">Nothing to install, no password to forget</h2>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-navy-900/80">Parents use M-Pesa, SMS and WhatsApp. For anything more, a link opens a small web page that loads fine on a basic smartphone and a slow connection.</p>
-            <div className="mt-8">
-              <Button href="/for-parents/" variant="navy" arrow>
-                Help for parents
-              </Button>
-            </div>
+            <DotLink href="/for-parents/" className="mt-7">Help for parents</DotLink>
           </div>
           <div>
             <p className="mb-3 text-sm font-semibold text-navy-900">WhatsApp keywords, in English or Kiswahili:</p>
@@ -77,7 +73,7 @@ export function NoApp() {
                 ["RECEIPT", "RISITI", "Your latest receipt"],
                 ["HELP", "MSAADA", "Talk to the school"],
               ].map(([en, sw, d]) => (
-                <div key={en} className="rounded-xl bg-cream-50 p-5">
+                <div key={en} className="rounded-[18px] bg-cream-50 p-5">
                   <p className="font-mono text-sm font-bold text-navy-900">
                     {en} <span className="text-ink-400">/</span> {sw}
                   </p>
@@ -87,7 +83,7 @@ export function NoApp() {
             </div>
           </div>
         </div>
-      </Container>
+      </Panel>
     </section>
   );
 }

@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Icon } from "./icons";
-import { Button, Container, Money } from "./ui";
+import { Button } from "./ui";
 
 const audiences = {
   schools: {
@@ -32,113 +31,58 @@ export function Hero() {
   const a = audiences[who];
 
   return (
-    <section id="top" className="relative overflow-hidden pb-16 pt-6 sm:pb-24 lg:pt-10">
-      <Container className="relative">
-        <div role="tablist" aria-label="Choose your view" className="mb-10 inline-flex rounded-full bg-cream-100 p-1 ring-1 ring-navy-900/5">
-          {(Object.keys(audiences) as Key[]).map((k) => (
-            <button
-              key={k}
-              role="tab"
-              aria-selected={who === k}
-              onClick={() => setWho(k)}
-              className={`h-10 rounded-full px-5 text-sm font-semibold transition-colors ${
-                who === k ? "bg-navy-900 text-cream-50" : "text-navy-900 hover:text-navy-700"
-              }`}
-            >
-              {audiences[k].label}
-            </button>
-          ))}
-        </div>
+    <section id="top" className="pt-2">
+      <div className="mx-auto w-full max-w-[1520px] px-3 sm:px-6">
+        <div className="relative min-h-[620px] overflow-hidden rounded-[22px] bg-navy-900 sm:min-h-[700px] sm:rounded-[30px] lg:min-h-[min(820px,calc(100svh-90px))]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={a.image}
+            src={`${a.image}-800.webp`}
+            srcSet={`${a.image}-800.webp 800w, ${a.image}-${who === "schools" ? 1536 : 1024}.webp ${who === "schools" ? 1536 : 1024}w`}
+            sizes="100vw"
+            alt={a.alt}
+            className={`absolute inset-0 size-full object-cover ${who === "parents" ? "object-[60%_30%]" : "object-[50%_45%]"}`}
+            fetchPriority="high"
+          />
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy-950/85 via-navy-950/40 to-navy-950/0" />
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-navy-950/20" />
 
-        <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-          <div key={who}>
-            <h1 className="font-display text-[2.4rem] font-medium leading-[1.06] text-navy-900 sm:text-5xl lg:text-[3.6rem]">{a.title}</h1>
-            <p className="mt-8 max-w-[34rem] text-lg leading-relaxed text-ink-600 sm:text-xl">{a.body}</p>
-            <div className="mt-10 flex flex-wrap items-center gap-4">
-              <Button href={a.primary.href} arrow>
-                {a.primary.label}
-              </Button>
-              <Button href={a.secondary.href} variant="outline">
-                {a.secondary.label}
-              </Button>
-            </div>
-            <p className="mt-8 max-w-[34rem] text-sm text-ink-600">
-              {who === "schools"
-                ? "Fees go straight to your school’s own Paybill or bank. Shulife never holds the money."
-                : "Shulife works for your child’s school. Questions about your account go to the school office."}
-            </p>
-          </div>
-
-          <div className="relative mx-auto w-full max-w-[560px] lg:max-w-none">
-            <div className="relative aspect-[4/4.4] overflow-hidden rounded-2xl bg-navy-100 sm:aspect-[4/3.9]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                key={a.image}
-                src={`${a.image}-800.webp`}
-                srcSet={`${a.image}-800.webp 800w, ${a.image}-${who === "schools" ? 1536 : 1024}.webp ${who === "schools" ? 1536 : 1024}w`}
-                sizes="(min-width: 1024px) 560px, 92vw"
-                alt={a.alt}
-                className={`size-full object-cover ${who === "parents" ? "object-[50%_30%]" : "object-[40%_50%]"}`}
-                fetchPriority="high"
-              />
+          <div className="on-photo relative flex min-h-[inherit] flex-col px-6 pb-24 pt-6 sm:px-12 sm:pt-8 lg:px-16 lg:pb-28">
+            <div role="tablist" aria-label="Choose your view" className="inline-flex self-start rounded-full bg-navy-950/40 p-1 ring-1 ring-gold-200/25 backdrop-blur-sm">
+              {(Object.keys(audiences) as Key[]).map((k) => (
+                <button
+                  key={k}
+                  role="tab"
+                  aria-selected={who === k}
+                  onClick={() => setWho(k)}
+                  className={`h-9 rounded-full px-4 text-sm font-medium transition-colors ${who === k ? "bg-gold-200 text-navy-950" : "text-gold-200 hover:text-cream-50"}`}
+                >
+                  {audiences[k].label}
+                </button>
+              ))}
             </div>
 
-            {who === "schools" ? <SchoolCards /> : <ParentCards />}
+            <div key={who} className="mt-auto max-w-2xl pt-24">
+              <p className="mb-5 font-mono text-[0.75rem] uppercase tracking-[0.06em] text-gold-200">
+                {who === "schools" ? "School fees, without the paperwork" : "For parents and guardians"}
+              </p>
+              <h1 className="font-display text-[2.5rem] font-medium leading-[1.04] text-gold-200 sm:text-6xl lg:text-[4.6rem]">{a.title}</h1>
+              <p className="mt-6 max-w-[36rem] text-lg leading-relaxed text-gold-200/90 sm:text-xl">{a.body}</p>
+              <div className="mt-9 flex flex-wrap items-center gap-3">
+                <Button href={a.primary.href}>{a.primary.label}</Button>
+                <Button href={a.secondary.href} variant="outline">
+                  {a.secondary.label}
+                </Button>
+              </div>
+            </div>
           </div>
+
+          <span aria-hidden className="absolute bottom-0 right-0 flex size-[72px] items-center justify-center rounded-tl-[22px] bg-cream-50 sm:size-[104px] sm:rounded-tl-[30px]">
+            <span className="size-[56px] rounded-full bg-gold-200 sm:size-[84px]" />
+          </span>
         </div>
-      </Container>
+      </div>
     </section>
-  );
-}
-
-function SchoolCards() {
-  return (
-    <>
-      <div className="absolute -left-4 top-8 w-[min(300px,78%)] rounded-xl bg-cream-50 p-4 shadow-lift ring-1 ring-navy-900/10 sm:-left-10">
-        <div className="flex items-start gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-paid">Matched to the Otieno family · 07:42</p>
-            <p className="mt-0.5 font-display text-2xl text-navy-900">
-              <Money amount={45000} />
-            </p>
-            <p className="text-sm text-ink-600">Split across 3 children, receipt sent</p>
-          </div>
-        </div>
-        <SplitBar className="mt-3" />
-      </div>
-
-      <div className="absolute -bottom-8 -right-3 w-[min(250px,64%)] rounded-xl bg-navy-900 p-5 text-cream-50 shadow-lift sm:-right-8">
-        <div className="flex items-center gap-4">
-          <Ring pct={86} />
-          <div>
-            <p className="text-xs text-cream-100/70">Term 1, week 3</p>
-            <p className="font-display text-2xl">86% collected</p>
-          </div>
-        </div>
-      </div>
-    </>
-  );
-}
-
-function ParentCards() {
-  return (
-    <>
-      <div className="absolute -left-4 top-10 w-[min(290px,78%)] rounded-xl bg-[#e7f6ea] p-4 shadow-lift ring-1 ring-navy-900/10 sm:-left-10">
-        <p className="text-xs font-semibold text-paid">WhatsApp · just now</p>
-        <p className="mt-1 text-sm leading-snug text-ink-900">
-          Mlima Academy: we have received <b>KSh 45,000</b> for Amani, Zawadi and Baraka. Receipt no. 2027-01845.
-        </p>
-      </div>
-      <div className="absolute -bottom-8 -right-3 w-[min(240px,62%)] rounded-xl bg-navy-900 p-5 text-cream-50 shadow-lift sm:-right-8">
-        <p className="text-xs text-cream-100/70">Family balance</p>
-        <p className="mt-1 font-display text-3xl">
-          <Money amount={0} />
-        </p>
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-paid/25 px-2.5 py-1 text-xs font-semibold text-[#9fe0bf]">
-          <Icon.Check className="size-3.5" strokeWidth={2.4} /> Fully paid
-        </p>
-      </div>
-    </>
   );
 }
 

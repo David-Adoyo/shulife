@@ -3,7 +3,7 @@ import { Mark } from "./brand";
 import { Ring } from "./hero";
 import { Icon } from "./icons";
 import { Reveal } from "./reveal";
-import { Button, Container, Eyebrow, Money } from "./ui";
+import { Button, Container, Eyebrow, Intro, Money, Panel } from "./ui";
 
 /* ---------- Photography ---------- */
 
@@ -53,6 +53,19 @@ export function Photo({
 
 /* ---------- Page hero ---------- */
 
+/** The page-bg notch cut into a panel's bottom-right corner, holding a gold circle. */
+export function CornerDot({ bg = "bg-cream-50", dot = "bg-gold-200", size = "lg" }: { bg?: string; dot?: string; size?: "sm" | "lg" }) {
+  const box = size === "lg" ? "size-[72px] sm:size-[104px]" : "size-14 sm:size-16";
+  const inner = size === "lg" ? "size-[56px] sm:size-[84px]" : "size-3";
+  return (
+    <span aria-hidden className={`absolute bottom-0 right-0 flex items-end justify-end rounded-tl-[22px] sm:rounded-tl-[30px] ${box} ${bg}`}>
+      <span className={`flex items-center justify-center ${size === "lg" ? "size-full" : "size-full"}`}>
+        <span className={`rounded-full ${inner} ${dot}`} />
+      </span>
+    </span>
+  );
+}
+
 export function PageHero({
   eyebrow,
   title,
@@ -70,25 +83,41 @@ export function PageHero({
   aside?: ReactNode;
   tone?: "cream" | "navy";
 }) {
-  const dark = tone === "navy";
-  return (
-    <section className={`relative overflow-hidden ${dark ? "bg-navy-900 text-cream-50" : ""}`}>
-      <Container className={`relative grid items-center gap-12 pb-20 pt-12 sm:pb-24 lg:gap-16 lg:pt-16 ${photo || aside ? "lg:grid-cols-[1.05fr_1fr]" : ""}`}>
-        <div className={photo || aside ? "" : "max-w-3xl"}>
-          <Eyebrow tone={dark ? "cream" : "gold"}>{eyebrow}</Eyebrow>
-          <h1 className={`font-display text-[2.6rem] font-medium leading-[1.04] sm:text-6xl lg:text-[4.2rem] ${dark ? "text-cream-50" : "text-navy-900"}`}>{title}</h1>
-          <div className={`mt-7 max-w-[36rem] text-lg leading-relaxed sm:text-xl ${dark ? "text-cream-100/80" : "text-ink-600"}`}>{intro}</div>
-          {actions && <div className="mt-10 flex flex-wrap items-center gap-4">{actions}</div>}
-        </div>
-        {photo && (
-          <div className="relative mx-auto w-full max-w-[560px] lg:max-w-none">
-            <div className="relative aspect-[4/3.6] overflow-hidden rounded-2xl bg-navy-100">
-              <Photo name={photo.name} alt={photo.alt} priority sizes="(min-width: 1024px) 560px, 92vw" className={`size-full ${photo.position ?? ""}`} />
+  if (photo) {
+    return (
+      <section className="pt-2">
+        <Panel className="min-h-[560px] bg-navy-900 sm:min-h-[640px] lg:min-h-[min(760px,calc(100svh-90px))]">
+          <Photo name={photo.name} alt={photo.alt} priority sizes="100vw" className={`absolute inset-0 size-full ${photo.position ?? ""}`} />
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy-950/85 via-navy-950/45 to-navy-950/0" />
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/60 via-transparent to-transparent" />
+          <div className="on-photo relative flex min-h-[inherit] flex-col justify-end px-6 pb-24 pt-28 sm:px-12 sm:pb-24 lg:px-16 lg:pb-28">
+            <div className="max-w-2xl">
+              <Eyebrow tone="cream">{eyebrow}</Eyebrow>
+              <h1 className="font-display text-[2.5rem] font-medium leading-[1.04] text-gold-200 sm:text-6xl lg:text-[4.4rem]">{title}</h1>
+              <div className="mt-6 max-w-[36rem] text-lg leading-relaxed text-gold-200/90 sm:text-xl">{intro}</div>
+              {actions && <div className="mt-9 flex flex-wrap items-center gap-3">{actions}</div>}
             </div>
           </div>
-        )}
-        {aside && !photo && <div className="relative">{aside}</div>}
-      </Container>
+          <CornerDot />
+        </Panel>
+      </section>
+    );
+  }
+  const dark = tone === "navy";
+  return (
+    <section className="pt-2">
+      <Panel className={`${dark ? "bg-navy-900 text-cream-50" : "bg-cream-100"}`}>
+        <div className={`relative grid items-end gap-12 px-6 pb-20 pt-20 sm:px-12 lg:gap-16 lg:px-16 lg:pb-24 lg:pt-28 ${aside ? "lg:grid-cols-[1.05fr_1fr]" : ""}`}>
+          <div className={aside ? "" : "max-w-3xl"}>
+            <Eyebrow tone={dark ? "cream" : "gold"}>{eyebrow}</Eyebrow>
+            <h1 className={`font-display text-[2.5rem] font-medium leading-[1.04] sm:text-6xl lg:text-[4.4rem] ${dark ? "text-gold-200" : "text-navy-900"}`}>{title}</h1>
+            <div className={`mt-6 max-w-[36rem] text-lg leading-relaxed sm:text-xl ${dark ? "text-cream-100/80" : "text-ink-600"}`}>{intro}</div>
+            {actions && <div className={`mt-9 flex flex-wrap items-center gap-3 ${dark ? "on-photo" : ""}`}>{actions}</div>}
+          </div>
+          {aside && <div className="relative">{aside}</div>}
+        </div>
+        <CornerDot />
+      </Panel>
     </section>
   );
 }
@@ -114,7 +143,7 @@ export function SectionHeading({
   return (
     <Reveal className={`${center ? "mx-auto text-center" : ""} max-w-3xl ${className}`}>
       {eyebrow && <Eyebrow tone={dark ? "cream" : "gold"}>{eyebrow}</Eyebrow>}
-      <h2 className={`font-display text-4xl leading-[1.08] sm:text-[3.2rem] ${dark ? "text-cream-50" : "text-navy-900"}`}>{title}</h2>
+      <h2 className={`font-display text-[2.2rem] leading-[1.08] sm:text-5xl ${dark ? "text-cream-50" : "text-navy-900"}`}>{title}</h2>
       {intro && <p className={`mt-5 text-lg leading-relaxed ${center ? "mx-auto max-w-2xl" : "max-w-2xl"} ${dark ? "text-cream-100/80" : "text-ink-600"}`}>{intro}</p>}
     </Reveal>
   );
@@ -358,21 +387,21 @@ export function CtaBand({
   body?: string;
 }) {
   return (
-    <section className="relative overflow-hidden bg-navy-900 py-24 text-cream-50 sm:py-28">
-      <Container className="relative">
-        <Reveal className="max-w-2xl">
-          <h2 className="font-display text-4xl leading-[1.08] sm:text-5xl">{title}</h2>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-cream-100/80">{body}</p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            <Button href="/book-demo/" arrow>
-              Book a demo
-            </Button>
-            <Button href="/how-it-works/" variant="outline-cream">
-              How it works
-            </Button>
-          </div>
-        </Reveal>
+    <section className="pt-24 sm:pt-32">
+      <Container>
+        <Intro title={title} link={{ href: "/how-it-works/", label: "How it works" }}>
+          {body}
+        </Intro>
       </Container>
+      <div className="mx-auto mt-14 w-full max-w-[1000px] px-5 sm:px-8">
+        <a
+          href="/book-demo/"
+          className="group flex min-h-20 items-center justify-between gap-6 rounded-full bg-gold-200 px-8 text-navy-950 transition hover:bg-gold-300 sm:min-h-24 sm:px-12"
+        >
+          <span className="font-display text-xl sm:text-3xl">Book a 30-minute demo</span>
+          <span aria-hidden className="size-3 shrink-0 rounded-full bg-navy-900 transition-transform group-hover:scale-150 sm:size-4" />
+        </a>
+      </div>
     </section>
   );
 }
