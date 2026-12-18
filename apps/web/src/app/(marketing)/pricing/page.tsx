@@ -34,6 +34,7 @@ export default function PricingPage() {
   return (
     <>
       <PageHero
+        photo={{ name: "music", alt: "Pupils singing and playing drums and violin with their music teacher outdoors" }}
         eyebrow="Pricing"
         title={
           <>

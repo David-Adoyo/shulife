@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "./icons";
 import { Container, Eyebrow, Money } from "./ui";
-import { Photo, FaqList } from "./shared";
+import { FaqList, FullHero, HeroText, Photo } from "./shared";
 import { faqParents } from "./content";
 
 /* Bilingual public help for parents (§9.3). Kiswahili copy must be reviewed by a
@@ -163,47 +163,46 @@ export function ParentsHelp() {
   return (
     <div lang={lang === "sw" ? "sw" : "en-GB"}>
       {/* Hero */}
-      <section className="relative overflow-hidden">
-                <Container className="relative grid items-center gap-12 pb-20 pt-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-16">
-          <div>
-            <div role="group" aria-label="Language / Lugha" className="mb-8 flex w-fit rounded-full bg-cream-100 p-1 ring-1 ring-navy-900/5">
-              {(
-                [
-                  ["en", "English"],
-                  ["sw", "Kiswahili"],
-                ] as const
-              ).map(([k, l]) => (
-                <button
-                  key={k}
-                  type="button"
-                  aria-pressed={lang === k}
-                  onClick={() => choose(k)}
-                  className={`h-10 rounded-full px-5 text-sm font-semibold transition ${lang === k ? "bg-navy-900 text-cream-50" : "text-navy-900"}`}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-            <Eyebrow>{c.eyebrow}</Eyebrow>
-            <h1 className="font-display text-[2.6rem] font-medium leading-[1.04] text-navy-900 sm:text-6xl lg:text-[4.2rem]">
+      <FullHero
+        image={<Photo name="parent" alt="A mother at the school gate with her two children in uniform" priority sizes="100vw" className="absolute inset-0 size-full object-[60%_30%]" />}
+        top={
+          <div role="group" aria-label="Language / Lugha" className="inline-flex self-start rounded-full bg-navy-950/40 p-1 ring-1 ring-gold-200/25 backdrop-blur-sm">
+            {(
+              [
+                ["en", "English"],
+                ["sw", "Kiswahili"],
+              ] as const
+            ).map(([k, l]) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={lang === k}
+                onClick={() => choose(k)}
+                className={`h-9 rounded-full px-4 text-sm font-medium transition-colors ${lang === k ? "bg-gold-200 text-navy-950" : "text-gold-200 hover:text-cream-50"}`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+        }
+      >
+        <HeroText
+          eyebrow={c.eyebrow}
+          title={
+            <>
               {c.title[0]} {c.title[1]}
-            </h1>
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-600 sm:text-xl">{c.intro}</p>
-            <nav aria-label={c.eyebrow} className="mt-10 flex flex-wrap gap-2">
-              {c.jump.map((j, i) => (
-                <a key={j} href={`#${anchors[i]}`} className="rounded-full bg-cream-50 px-4 py-2.5 text-sm font-semibold text-navy-900 ring-1 ring-navy-900/10 transition hover:bg-navy-900 hover:text-cream-50">
-                  {j}
-                </a>
-              ))}
-            </nav>
-          </div>
-          <div className="relative mx-auto w-full max-w-[560px] lg:max-w-none">
-            <div className="relative aspect-[4/4.2] overflow-hidden rounded-2xl shadow-lift">
-              <Photo name="parent" alt="A mother at the school gate with her two children in uniform" priority className="size-full object-[50%_30%]" sizes="(min-width:1024px) 560px, 92vw" />
-            </div>
-          </div>
-        </Container>
-      </section>
+            </>
+          }
+          intro={c.intro}
+        />
+        <nav aria-label={c.eyebrow} className="mt-9 flex flex-wrap gap-2">
+          {c.jump.map((j, i) => (
+            <a key={j} href={`#${anchors[i]}`} className="rounded-full border border-gold-300/70 px-4 py-2.5 text-sm font-medium text-gold-300 transition hover:bg-gold-300 hover:text-navy-950">
+              {j}
+            </a>
+          ))}
+        </nav>
+      </FullHero>
 
       {/* How to pay */}
       <section id="pay" className="scroll-mt-20 bg-cream-100 py-24 sm:py-28">

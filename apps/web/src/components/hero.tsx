@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "./ui";
+import { FullHero, HeroText } from "./shared";
 
 const audiences = {
   schools: {
@@ -31,93 +32,50 @@ export function Hero() {
   const a = audiences[who];
 
   return (
-    <section id="top">
-      <div>
-        <div className="relative min-h-[max(100svh,640px)] overflow-hidden bg-navy-900">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            key={a.image}
-            src={`${a.image}-800.webp`}
-            srcSet={`${a.image}-800.webp 800w, ${a.image}-${who === "schools" ? 1536 : 1024}.webp ${who === "schools" ? 1536 : 1024}w`}
-            sizes="100vw"
-            alt={a.alt}
-            className={`absolute inset-0 size-full object-cover ${who === "parents" ? "object-[60%_30%]" : "object-[50%_45%]"}`}
-            fetchPriority="high"
-          />
-          <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy-950/85 via-navy-950/40 to-navy-950/0" />
-          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-navy-950/45" />
-
-          <div className="on-photo relative mx-auto flex min-h-[inherit] w-full max-w-[1520px] flex-col px-5 pb-20 pt-[96px] sm:px-8 lg:px-10 lg:pb-24">
-            <div role="tablist" aria-label="Choose your view" className="inline-flex self-start rounded-full bg-navy-950/40 p-1 ring-1 ring-gold-200/25 backdrop-blur-sm">
-              {(Object.keys(audiences) as Key[]).map((k) => (
-                <button
-                  key={k}
-                  role="tab"
-                  aria-selected={who === k}
-                  onClick={() => setWho(k)}
-                  className={`h-9 rounded-full px-4 text-sm font-medium transition-colors ${who === k ? "bg-gold-200 text-navy-950" : "text-gold-200 hover:text-cream-50"}`}
-                >
-                  {audiences[k].label}
-                </button>
-              ))}
-            </div>
-
-            <div key={who} className="mt-auto max-w-2xl pt-10">
-              <p className="mb-5 font-mono text-[0.75rem] uppercase tracking-[0.06em] text-gold-200">
-                {who === "schools" ? "School fees, without the paperwork" : "For parents and guardians"}
-              </p>
-              <h1 className="font-display text-[2.5rem] font-medium leading-[1.04] text-gold-200 sm:text-6xl lg:text-[4.6rem]">{a.title}</h1>
-              <p className="mt-6 max-w-[36rem] text-lg leading-relaxed text-gold-200/90 sm:text-xl">{a.body}</p>
-              <div className="mt-9 flex flex-wrap items-center gap-3">
-                <Button href={a.primary.href}>{a.primary.label}</Button>
-                <Button href={a.secondary.href} variant="outline">
-                  {a.secondary.label}
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          <span aria-hidden className="absolute bottom-0 right-0 flex size-[72px] items-center justify-center rounded-tl-[22px] bg-cream-50 sm:size-[104px] sm:rounded-tl-[30px]">
-            <span className="size-[56px] rounded-full bg-gold-200 sm:size-[84px]" />
-          </span>
+    <FullHero
+      image={
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={a.image}
+          src={`${a.image}-800.webp`}
+          srcSet={`${a.image}-800.webp 800w, ${a.image}-${who === "schools" ? 1536 : 1024}.webp ${who === "schools" ? 1536 : 1024}w`}
+          sizes="100vw"
+          alt={a.alt}
+          className={`absolute inset-0 size-full object-cover ${who === "parents" ? "object-[60%_30%]" : "object-[50%_45%]"}`}
+          fetchPriority="high"
+        />
+      }
+      top={
+        <div role="tablist" aria-label="Choose your view" className="inline-flex self-start rounded-full bg-navy-950/40 p-1 ring-1 ring-gold-200/25 backdrop-blur-sm">
+          {(Object.keys(audiences) as Key[]).map((k) => (
+            <button
+              key={k}
+              role="tab"
+              aria-selected={who === k}
+              onClick={() => setWho(k)}
+              className={`h-9 rounded-full px-4 text-sm font-medium transition-colors ${who === k ? "bg-gold-200 text-navy-950" : "text-gold-200 hover:text-cream-50"}`}
+            >
+              {audiences[k].label}
+            </button>
+          ))}
         </div>
+      }
+    >
+      <div key={who}>
+        <HeroText
+          eyebrow={who === "schools" ? "School fees, without the paperwork" : "For parents and guardians"}
+          title={a.title}
+          intro={a.body}
+          actions={
+            <>
+              <Button href={a.primary.href}>{a.primary.label}</Button>
+              <Button href={a.secondary.href} variant="outline">
+                {a.secondary.label}
+              </Button>
+            </>
+          }
+        />
       </div>
-    </section>
-  );
-}
-
-export function Ring({ pct, size = 64 }: { pct: number; size?: number }) {
-  const r = 26;
-  const c = 2 * Math.PI * r;
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" className="shrink-0 -rotate-90" aria-hidden>
-      <circle cx="32" cy="32" r={r} fill="none" stroke="rgb(255 255 255 / 0.14)" strokeWidth="7" />
-      <circle cx="32" cy="32" r={r} fill="none" stroke="var(--color-gold-400)" strokeWidth="7" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} />
-    </svg>
-  );
-}
-
-export function SplitBar({ className = "" }: { className?: string }) {
-  const parts = [
-    { name: "Amani", pct: 40, cls: "bg-navy-900" },
-    { name: "Zawadi", pct: 35, cls: "bg-gold-400" },
-    { name: "Baraka", pct: 25, cls: "bg-navy-600" },
-  ];
-  return (
-    <div className={className}>
-      <div className="flex h-2.5 overflow-hidden rounded-full">
-        {parts.map((p) => (
-          <span key={p.name} className={p.cls} style={{ width: `${p.pct}%` }} />
-        ))}
-      </div>
-      <div className="mt-2 flex justify-between text-[0.7rem] font-medium text-ink-600">
-        {parts.map((p) => (
-          <span key={p.name} className="inline-flex items-center gap-1">
-            <span className={`size-2 rounded-full ${p.cls}`} />
-            {p.name}
-          </span>
-        ))}
-      </div>
-    </div>
+    </FullHero>
   );
 }

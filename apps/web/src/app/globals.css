@@ -128,34 +128,41 @@ body {
 
 /* Buttons sitting on a photo or dark panel: outline pills switch to gold. */
 .on-photo [data-variant="outline"] {
-  border-color: rgb(243 225 181 / 0.6);
+  border-color: rgb(235 203 135 / 0.75);
   background: transparent;
-  color: var(--color-gold-200);
+  color: var(--color-gold-300);
 }
 .on-photo [data-variant="outline"]:hover {
-  background: var(--color-gold-200);
+  background: var(--color-gold-300);
   color: var(--color-navy-950);
+}
+/* Hero text and buttons use the darker gold so they stand out on the photo. */
+.on-photo [data-variant="gold"] {
+  background: var(--color-gold-300);
+}
+.on-photo [data-variant="gold"]:hover {
+  background: var(--color-gold-400);
 }
 .on-photo [data-variant="outline"] > span:first-child {
   background: currentColor;
 }
 
 /* Coloured bands on marketing pages become inset rounded panels. */
-#main > section[class*="bg-cream-100"],
-#main > section[class*="bg-cream-200"],
-#main > section[class*="bg-navy-900"],
-#main > section[class*="bg-navy-950"],
-#main > section[class*="bg-gold-"] {
+#main > section[class*="bg-cream-100"]:not([data-full]),
+#main > section[class*="bg-cream-200"]:not([data-full]),
+#main > section[class*="bg-navy-900"]:not([data-full]),
+#main > section[class*="bg-navy-950"]:not([data-full]),
+#main > section[class*="bg-gold-"]:not([data-full]) {
   margin-inline: 12px;
   border-radius: 22px;
   margin-top: 1.5rem;
 }
 @media (min-width: 640px) {
-  #main > section[class*="bg-cream-100"],
-  #main > section[class*="bg-cream-200"],
-  #main > section[class*="bg-navy-900"],
-  #main > section[class*="bg-navy-950"],
-  #main > section[class*="bg-gold-"] {
+  #main > section[class*="bg-cream-100"]:not([data-full]),
+  #main > section[class*="bg-cream-200"]:not([data-full]),
+  #main > section[class*="bg-navy-900"]:not([data-full]),
+  #main > section[class*="bg-navy-950"]:not([data-full]),
+  #main > section[class*="bg-gold-"]:not([data-full]) {
     margin-inline: max(24px, calc((100vw - 1472px) / 2));
     border-radius: 30px;
   }

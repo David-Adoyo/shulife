@@ -91,13 +91,16 @@ const simpleLinks: Link[] = [
   { label: "Help", href: "/help/" },
 ];
 
+const fullHeroPages = new Set(["/", "/about", "/features", "/for-bursars", "/for-directors", "/for-parents", "/help", "/how-it-works", "/pricing", "/resources", "/security"]);
+
 export function Header() {
   const [open, setOpen] = useState<string | null>(null);
   const [mobile, setMobile] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const closeTimer = useRef<number | undefined>(undefined);
-  const home = usePathname() === "/";
-  // On the homepage the bar sits over the full-screen photo until the page scrolls.
+  const path = (usePathname() || "/").replace(/\/+$/, "") || "/";
+  const home = fullHeroPages.has(path);
+  // On pages with a full-screen photo hero the bar sits over the photo until the page scrolls.
   const over = home && !scrolled && !open && !mobile;
 
   useEffect(() => {

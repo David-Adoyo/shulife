@@ -3,7 +3,7 @@ import { ThreeSteps, matchSignals } from "@/components/blocks";
 import { Icon } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
 import { CtaBand, PageHero, PhotoCard, SectionHeading } from "@/components/shared";
-import { SplitBar } from "@/components/hero";
+import { SplitBar } from "@/components/charts";
 import { Button, Container, Eyebrow, Money } from "@/components/ui";
 
 export const metadata: Metadata = {

@@ -32,7 +32,7 @@ export default function SecurityPage() {
   return (
     <>
       <PageHero
-        tone="navy"
+        photo={{ name: "parent", alt: "A mother checking her phone at the school gate" }}
         eyebrow="Security and privacy"
         title={
           <>

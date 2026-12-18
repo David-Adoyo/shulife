@@ -15,6 +15,7 @@ export default function ResourcesPage() {
   return (
     <>
       <PageHero
+        photo={{ name: "football", alt: "Pupils in football kit celebrating on the school field" }}
         eyebrow="Resources"
         title={
           <>

@@ -95,6 +95,7 @@ export default function FeaturesPage() {
   return (
     <>
       <PageHero
+        photo={{ name: "science", alt: "A teacher and pupils in safety glasses watching a science experiment" }}
         eyebrow="Features"
         title={
           <>

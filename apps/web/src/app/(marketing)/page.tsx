@@ -116,60 +116,15 @@ function EachPayment() {
   );
 }
 
-/* ---------- Matching: reference chips + sibling demo ---------- */
-const refs = [
-  ["2041", "Otieno family", "OT"],
-  ["ADM 2041 GR8", "Amani Otieno", "AO"],
-  ["FEES", "Remembered phone · Wanjiru", "WA"],
-  ["OTIENO GRADE 8", "Otieno family", "OT"],
-  ["F-0417", "Family code · Kamau", "KA"],
-  ["adm-1188", "Zawadi Mwangi", "ZM"],
-  ["BARAKA G3 LUNCH", "Baraka Achieng", "BA"],
-  ["school fees term 1", "Guardian’s phone · Njeri", "NJ"],
-  ["1203 1204", "Two siblings · Kiprono", "KI"],
-] as const;
-
-function Chip({ text, who, initials }: { text: string; who: string; initials: string }) {
-  return (
-    <div className="flex h-[72px] w-[290px] shrink-0 items-center justify-between gap-4 rounded-full bg-cream-50 pl-7 pr-2 sm:h-20 sm:w-[350px]">
-      <div className="min-w-0">
-        <p className="truncate font-mono text-[0.85rem] uppercase text-navy-900">{text}</p>
-        <p className="mt-0.5 truncate font-mono text-[0.66rem] uppercase tracking-[0.04em] text-ink-400">Matched · {who}</p>
-      </div>
-      <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-full bg-gold-200 text-sm font-semibold text-navy-900 sm:size-16">
-        {initials}
-      </span>
-    </div>
-  );
-}
-
+/* ---------- Matching + sibling demo ---------- */
 function Matching() {
-  const rows = [refs.slice(0, 4), refs.slice(3, 7), refs.slice(5, 9)];
   return (
     <section id="collect" className={section}>
-      <Panel className="bg-cream-100 pb-16 sm:pb-20">
+      <Panel className="bg-cream-100 pb-14 sm:pb-20">
         <div className="px-5 pt-14 sm:px-10 sm:pt-20 lg:px-16">
           <Intro eyebrow="Matching" title="Parents rarely type the account number right" link={{ href: "/for-bursars/#matching", label: "How matching works" }}>
             Shulife checks each payment against everything it knows about your families. When it’s sure, the payment is applied and receipted. When it isn’t, it goes to the bursar with its best three guesses.
           </Intro>
-        </div>
-        <ul className="sr-only">
-          {refs.map(([t, w]) => (
-            <li key={t}>
-              “{t}” is matched to {w}
-            </li>
-          ))}
-        </ul>
-        <div aria-hidden className="mt-14 space-y-4">
-          {rows.map((r, i) => (
-            <div key={i} className="overflow-hidden">
-              <div className={`flex w-max gap-4 motion-safe:animate-marquee ${i === 1 ? "pl-32 [animation-direction:reverse]" : ""}`} style={{ animationDuration: `${70 + i * 15}s` }}>
-                {[...r, ...r, ...r, ...r].map(([t, w, ini], j) => (
-                  <Chip key={j} text={t} who={w} initials={ini} />
-                ))}
-              </div>
-            </div>
-          ))}
         </div>
       </Panel>
 

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Mark } from "./brand";
-import { Ring } from "./hero";
+import { Ring } from "./charts";
 import { Icon } from "./icons";
 import { Reveal } from "./reveal";
-import { Button, Container, Eyebrow, Intro, Money, Panel } from "./ui";
+import { Button, Container, Eyebrow, Intro, Money } from "./ui";
 
 /* ---------- Photography ---------- */
 
@@ -66,6 +66,42 @@ export function CornerDot({ bg = "bg-cream-50", dot = "bg-gold-200", size = "lg"
   );
 }
 
+/** Full-screen photo hero shared by the homepage and inner pages. The header floats over it. */
+export function FullHero({
+  image,
+  children,
+  top,
+}: {
+  image: ReactNode;
+  children: ReactNode;
+  top?: ReactNode;
+}) {
+  return (
+    <section data-full className="relative min-h-[max(100svh,640px)] overflow-hidden bg-navy-900">
+      {image}
+      <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy-950/85 via-navy-950/40 to-navy-950/0" />
+      <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-navy-950/45" />
+      <div className="on-photo relative mx-auto flex min-h-[inherit] w-full max-w-[1520px] flex-col px-5 pb-20 pt-[96px] sm:px-8 lg:px-10 lg:pb-24">
+        {top}
+        <div className="mt-auto max-w-2xl pt-10">{children}</div>
+      </div>
+      <CornerDot />
+    </section>
+  );
+}
+
+export function HeroText({ eyebrow, title, intro, actions, h1 = true }: { eyebrow: ReactNode; title: ReactNode; intro?: ReactNode; actions?: ReactNode; h1?: boolean }) {
+  const H = h1 ? "h1" : "h2";
+  return (
+    <>
+      <p className="mb-5 font-mono text-[0.75rem] uppercase tracking-[0.06em] text-gold-300">{eyebrow}</p>
+      <H className="font-display text-[2.5rem] font-medium leading-[1.04] text-gold-300 sm:text-6xl lg:text-[4.6rem]">{title}</H>
+      {intro && <div className="mt-6 max-w-[36rem] text-lg leading-relaxed text-gold-300 sm:text-xl">{intro}</div>}
+      {actions && <div className="mt-9 flex flex-wrap items-center gap-3">{actions}</div>}
+    </>
+  );
+}
+
 export function PageHero({
   eyebrow,
   title,
@@ -73,52 +109,26 @@ export function PageHero({
   actions,
   photo,
   aside,
-  tone = "cream",
 }: {
   eyebrow: string;
   title: ReactNode;
   intro: ReactNode;
   actions?: ReactNode;
-  photo?: { name: PhotoName; alt: string; position?: string };
+  photo: { name: PhotoName; alt: string; position?: string };
   aside?: ReactNode;
   tone?: "cream" | "navy";
 }) {
-  if (photo) {
-    return (
-      <section className="pt-2">
-        <Panel className="min-h-[560px] bg-navy-900 sm:min-h-[640px] lg:min-h-[min(760px,calc(100svh-90px))]">
-          <Photo name={photo.name} alt={photo.alt} priority sizes="100vw" className={`absolute inset-0 size-full ${photo.position ?? ""}`} />
-          <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy-950/85 via-navy-950/45 to-navy-950/0" />
-          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/60 via-transparent to-transparent" />
-          <div className="on-photo relative flex min-h-[inherit] flex-col justify-end px-6 pb-24 pt-28 sm:px-12 sm:pb-24 lg:px-16 lg:pb-28">
-            <div className="max-w-2xl">
-              <Eyebrow tone="cream">{eyebrow}</Eyebrow>
-              <h1 className="font-display text-[2.5rem] font-medium leading-[1.04] text-gold-200 sm:text-6xl lg:text-[4.4rem]">{title}</h1>
-              <div className="mt-6 max-w-[36rem] text-lg leading-relaxed text-gold-200/90 sm:text-xl">{intro}</div>
-              {actions && <div className="mt-9 flex flex-wrap items-center gap-3">{actions}</div>}
-            </div>
-          </div>
-          <CornerDot />
-        </Panel>
-      </section>
-    );
-  }
-  const dark = tone === "navy";
   return (
-    <section className="pt-2">
-      <Panel className={`${dark ? "bg-navy-900 text-cream-50" : "bg-cream-100"}`}>
-        <div className={`relative grid items-end gap-12 px-6 pb-20 pt-20 sm:px-12 lg:gap-16 lg:px-16 lg:pb-24 lg:pt-28 ${aside ? "lg:grid-cols-[1.05fr_1fr]" : ""}`}>
-          <div className={aside ? "" : "max-w-3xl"}>
-            <Eyebrow tone={dark ? "cream" : "gold"}>{eyebrow}</Eyebrow>
-            <h1 className={`font-display text-[2.5rem] font-medium leading-[1.04] sm:text-6xl lg:text-[4.4rem] ${dark ? "text-gold-200" : "text-navy-900"}`}>{title}</h1>
-            <div className={`mt-6 max-w-[36rem] text-lg leading-relaxed sm:text-xl ${dark ? "text-cream-100/80" : "text-ink-600"}`}>{intro}</div>
-            {actions && <div className={`mt-9 flex flex-wrap items-center gap-3 ${dark ? "on-photo" : ""}`}>{actions}</div>}
-          </div>
-          {aside && <div className="relative">{aside}</div>}
-        </div>
-        <CornerDot />
-      </Panel>
-    </section>
+    <>
+      <FullHero image={<Photo name={photo.name} alt={photo.alt} priority sizes="100vw" className={`absolute inset-0 size-full ${photo.position ?? ""}`} />}>
+        <HeroText eyebrow={eyebrow} title={title} intro={intro} actions={actions} />
+      </FullHero>
+      {aside && (
+        <section className="pt-16 sm:pt-20">
+          <Container>{aside}</Container>
+        </section>
+      )}
+    </>
   );
 }
 

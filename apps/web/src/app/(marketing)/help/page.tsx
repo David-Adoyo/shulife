@@ -29,6 +29,7 @@ export default function HelpPage() {
     <>
       <FaqJsonLd items={all} />
       <PageHero
+        photo={{ name: "library", alt: "A teacher reading a story to pupils on the library floor" }}
         eyebrow="Help centre"
         title={
           <>
