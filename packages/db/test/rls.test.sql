@@ -242,4 +242,25 @@ commit;
 begin; select pg_temp.as_user('00000000-0000-0000-0000-0000000000d2'); set local role authenticated;
 select pg_temp.check('other schools cannot see finance requests', (select count(*) from finance_requests), 0);
 commit;
+-- Parent accounts: a parent sees only their own links; the office sees its school's; nobody writes directly
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a5', 'parent.one@x'), ('00000000-0000-0000-0000-0000000000a6', 'parent.two@x');
+insert into parent_links (org_id, user_id, family_id, status, method) values
+  ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000a5', 'aaaaaaaa-0000-0000-0000-0000000000f0', 'approved', 'staff_approved');
+insert into parent_links (org_id, user_id, given_admission) values ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000a6', '999');
+begin; select pg_temp.as_user('00000000-0000-0000-0000-0000000000a5'); set local role authenticated;
+select pg_temp.check('a parent sees only their own access', (select count(*) from parent_links), 1);
+select pg_temp.expect_error('a parent cannot approve their own request', $q$update parent_links set status = 'approved'$q$);
+select pg_temp.expect_error('a parent cannot create access directly', $q$insert into parent_links (org_id, user_id, family_id, status, method) values ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000a5', 'aaaaaaaa-0000-0000-0000-0000000000f0', 'approved', 'staff_approved')$q$);
+select pg_temp.expect_error('parents cannot read the attempt log', 'select count(*) from parent_link_attempts');
+select pg_temp.check('a parent still cannot query learners directly', (select count(*) from learners), 0);
+commit;
+begin; select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1'); set local role authenticated;
+select pg_temp.check('front office sees parent access requests', (select count(*) from parent_links), 2);
+commit;
+begin; select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1'); set local role authenticated;
+select pg_temp.check('class teachers cannot see parent access requests', (select count(*) from parent_links), 0);
+commit;
+begin; select pg_temp.as_user('00000000-0000-0000-0000-0000000000d2'); set local role authenticated;
+select pg_temp.check('other schools cannot see parent access requests', (select count(*) from parent_links), 0);
+commit;
 \echo ALL RLS TESTS PASSED

@@ -142,7 +142,7 @@ export async function saveFees(db: Db, org: string, actor: string, d: FeesInput)
 
 /* ---------- 4. Learners and families ---------- */
 
-export type FamilyGroup = { code: string; displayName: string; learners: ImportRow[]; guardians: { name: string; phone: string | null }[] };
+export type FamilyGroup = { code: string; displayName: string; learners: ImportRow[]; guardians: { name: string; phone: string | null; email?: string | null }[] };
 
 export async function importLearners(db: Db, org: string, actor: string, families: FamilyGroup[], campusId: string) {
   return tx(db, async () => {
@@ -168,8 +168,8 @@ export async function importLearners(db: Db, org: string, actor: string, familie
       for (const [i, g] of fam.guardians.entries()) {
         const phone = g.phone;
         const r = await db.query(
-          `insert into guardians (org_id, family_id, name, phone_e164, phone_hash, phone_last3, is_primary_payer, created_by) values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
-          [org, familyId, g.name || "Parent", phone, phone ? hashMsisdn(phone, SALT) : null, phone ? phone.slice(-3) : null, i === 0, actor],
+          `insert into guardians (org_id, family_id, name, phone_e164, phone_hash, phone_last3, is_primary_payer, created_by, email) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
+          [org, familyId, g.name || "Parent", phone, phone ? hashMsisdn(phone, SALT) : null, phone ? phone.slice(-3) : null, i === 0, actor, g.email ?? null],
         );
         guardianIds.push(r.rows[0].id);
         if (phone) await db.query(`insert into payer_links (org_id, phone_hash, family_id, source) values ($1,$2,$3,'guardian_record') on conflict do nothing`, [org, hashMsisdn(phone, SALT), familyId]);

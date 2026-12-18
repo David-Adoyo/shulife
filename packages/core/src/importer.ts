@@ -90,7 +90,7 @@ export type ImportRow = {
   gradeCode: string;
   stream: string;
   boarding: "day" | "boarder";
-  guardians: { name: string; phone: string | null }[];
+  guardians: { name: string; phone: string | null; email?: string | null }[];
   email: string;
   route: string;
   openingBalance: number | null; // cents
@@ -123,12 +123,16 @@ export function validateImport(rows: string[][], map: Partial<Record<Field, numb
     if (!first) errs.push({ row: rowNo, field: "firstName", message: "Name is missing", severity: "error" });
     const grade = normaliseGrade(get(r, "grade"));
     if (!grade || !(KENYA_GRADES as readonly string[]).includes(grade)) errs.push({ row: rowNo, field: "grade", message: `“${get(r, "grade")}” isn’t a grade we recognise`, severity: "error" });
-    const guardians: { name: string; phone: string | null }[] = [];
+    const guardians: { name: string; phone: string | null; email?: string | null }[] = [];
+    const rawEmail = get(r, "email").trim().toLowerCase();
+    const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) ? rawEmail : null;
+    if (rawEmail && !email) errs.push({ row: rowNo, field: "email", message: `“${rawEmail}” doesn’t look like an email address`, severity: "warning" });
     for (const [nf, pf] of [["guardianName", "guardianPhone"], ["guardian2Name", "guardian2Phone"]] as [Field, Field][]) {
       const rawPhone = get(r, pf);
       const phone = normalizeMsisdn(rawPhone);
       if (rawPhone && !phone) errs.push({ row: rowNo, field: pf, message: `“${rawPhone}” doesn’t look like a Kenyan phone number`, severity: "warning" });
-      if (get(r, nf) || phone) guardians.push({ name: get(r, nf), phone });
+      // The email column belongs to the first parent listed.
+      if (get(r, nf) || phone) guardians.push({ name: get(r, nf), phone, email: nf === "guardianName" ? email : null });
     }
     if (!guardians.some((g) => g.phone)) errs.push({ row: rowNo, field: "guardianPhone", message: "No guardian phone — this family can’t get receipts or reminders", severity: "warning" });
     const balRaw = get(r, "openingBalance").replace(/[^\d.-]/g, "");
@@ -160,8 +164,12 @@ export function groupFamilies(rows: ImportRow[], familyPrefix = "FAM") {
   return [...groups.values()].map((members) => {
     const eldest = [...members].sort((a, b) => a.admission.localeCompare(b.admission, undefined, { numeric: true }))[0];
     const surname = eldest.lastName || eldest.guardians[0]?.name.split(" ").slice(-1)[0] || eldest.firstName;
-    const guardians = new Map<string, { name: string; phone: string | null }>();
-    for (const m of members) for (const g of m.guardians) guardians.set(g.phone ?? g.name, g);
+    const guardians = new Map<string, { name: string; phone: string | null; email?: string | null }>();
+    for (const m of members) for (const g of m.guardians) {
+      const k = g.phone ?? g.name;
+      const was = guardians.get(k);
+      guardians.set(k, { ...g, email: g.email ?? was?.email ?? null });
+    }
     return { code: `${familyPrefix}-${eldest.admission}`, displayName: `The ${surname} family`, learners: members, guardians: [...guardians.values()], needsConfirmation: members.length > 1 && new Set(members.map((m) => m.lastName)).size > 1 };
   });
 }
