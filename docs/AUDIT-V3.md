@@ -115,3 +115,16 @@ Progress against this plan is recorded at the end of this file.
 - **Bank statement import** (`/app/payments/import/`): Excel or CSV from online banking; finds the header row under the bank's title lines, reads day-first dates and "45,000.00" amounts, skips debits, zero credits and lines already imported, previews which family each line matches, then ingests through the same matching as M-Pesa.
 - **Checks:** db 28/28 + RLS, core 80, demo 12; browser test of the whole loop 21/21; documents, academics and offline regressions pass; Family Hub 19/20 (the known calendar timing check).
 - **Not done:** approval limits by amount, a second approver for large refunds, a printable adjustments register, and bank reconciliation of cash deposits against statements.
+
+### Increment 5: parent sign-in (§5.1, §3.7, §15.3) — 2026-12-19
+
+Owner decisions (STOP gate 8): parents verify an **email address** for now (SMS later); a parent is linked **automatically when their verified email is already on the school's guardian record** (each school can switch this off), otherwise staff approve; the **older private family links keep working** until each school turns them off.
+
+- **Sign-in** (`/family/sign-in/`): a one-time email link, no password. The reply never says whether an address is known. Parent accounts are created server-side because public sign-up stays closed (staff are invited).
+- **My children** (`/family/`): approved families with each child's name and class; open the Family Hub through a session link that only works while that parent is signed in and still approved, so removing access takes effect immediately. Requests show as "Waiting for the school"; rejections and removals show the school's note. English and Kiswahili.
+- **Add a child:** school, admission number, child's first name, relationship. Wrong and right guesses get the same answer; 10 attempts a day and 5 open requests per parent.
+- **Staff — Parent access** (`/app/parents/`): requests with what the parent typed, the learner it matches, every child the approval would open, and the contacts on record to call back. Director, head or front office approve or reject (reason required, shown to the parent) and can remove access (reason kept). Unmatched requests can be approved by entering the right admission number. Settings (director): automatic linking, and whether old private links still work.
+- **Guardian emails:** now saved from the class-list import's "Parent email" column and editable on each family's page.
+- **Records:** `parent_links` (state machine enforced in the database: a closed request can't reopen; approved access can only be revoked), append-only `parent_link_events`, and `parent_link_attempts`. RLS: parents read only their own links; the office reads its school's; nobody writes directly.
+- **Checks:** db 34/34 + RLS (parent cases added); browser test 20/20 (auto-link, no cross-family access, forged session links refused, approval and rejection, revocation closes an open hub at once, links switch off and on); finance 22/22, documents 25/25, academics 23/23, offline all pass; Family Hub 19/20 (known calendar timing check).
+- **Depends on:** Supabase's built-in mailer sends at most 2 emails an hour for the whole project. Real use needs the shulife.co.ke DNS records so sign-in emails go through Resend.

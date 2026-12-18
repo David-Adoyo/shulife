@@ -20,4 +20,5 @@ export const DONE: Record<string, string> = {
   cancelled: "Request withdrawn.",
   paid: "Refund recorded as paid.",
   claim: "The family has been told.",
+  email: "Email saved. A parent who signs in with it is linked to this family, if your school allows automatic linking.",
 };

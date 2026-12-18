@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getPool, school, withDb } from "@/lib/db";
-import { commsCounts, financeCounts, getModules } from "@shulife/db";
+import { commsCounts, financeCounts, getModules, pendingParentLinkCount } from "@shulife/db";
 import { reviewQueue, currentTerm } from "@shulife/demo";
 import { Mark } from "@/components/brand";
 import { Icon } from "@/components/icons";
@@ -26,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const comms = getPool() ? await withDb((c) => commsCounts(c, s.org.id)) : null;
   const modules = getPool() ? await withDb((c) => getModules(c, s.org.id)) : null;
   const finance = getPool() && can.requestFinance(session.role) ? await withDb((c) => financeCounts(c, s.org.id)) : null;
+  const parentRequests = getPool() && can.parentAccess(session.role) ? await withDb((c) => pendingParentLinkCount(c, s.org.id)) : null;
   const shortName = (n: string) => n.replace(`${s.org.name}, `, "").replace(`${s.org.name} `, "");
   const queue = reviewQueue(s).length;
   const money = can.seeMoney(session.role);
@@ -38,6 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/app/fees/", label: "Fees", icon: Icon.Book, show: money },
     { href: "/app/notices/", label: "Notices", icon: Icon.Bell, show: can.sendNotice(session.role), badge: comms && can.approveNotice(session.role) ? comms.awaitingApproval : 0 },
     { href: "/app/calendar/", label: "Calendar", icon: Icon.Calendar, show: Boolean(comms) },
+    { href: "/app/parents/", label: "Parent access", icon: Icon.Users, show: parentRequests !== null, badge: can.approveParents(session.role) ? (parentRequests ?? 0) : 0 },
     { href: "/app/enquiries/", label: "Enquiries", icon: Icon.Chat, show: Boolean(comms) && can.enquiries(session.role), badge: comms?.openEnquiries ?? 0 },
     { href: "/app/academics/", label: "Academics", icon: Icon.Book, show: Boolean(comms) && can.academics(session.role) },
     { href: "/app/documents/", label: "Documents", icon: Icon.Receipt, show: Boolean(comms) && can.documents(session.role) },

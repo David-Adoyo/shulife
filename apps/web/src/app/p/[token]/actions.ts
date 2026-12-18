@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { acknowledgeNotice, createClaim, openEnquiry, parentReply, respondToEvent } from "@shulife/db";
 import { kes } from "@shulife/core";
 import { orgForFamily, school, withDb } from "@/lib/db";
-import { verifyParentToken } from "@/lib/session";
+import { familyAccess } from "@/lib/parent";
 
 /**
  * Parent actions from the Family Hub. Each one checks the signed family link again and
@@ -14,7 +14,7 @@ const text = (f: FormData, k: string, max = 4000) => String(f.get(k) ?? "").trim
 
 async function family(f: FormData) {
   const token = text(f, "token", 600);
-  const familyId = verifyParentToken(token);
+  const familyId = await familyAccess(token);
   if (!familyId) redirect("/");
   const org = await orgForFamily(familyId);
   if (!org) redirect("/");

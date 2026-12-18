@@ -18,7 +18,14 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <Wordmark size="md" />
         </a>
         <h1 className="mt-16 font-display text-5xl text-navy-900">Welcome back.</h1>
-        <p className="mt-4 max-w-sm text-lg text-ink-600">Staff sign in with email, password and a second step. Parents don’t need a password: use the link in your school’s message.</p>
+        <p className="mt-4 max-w-sm text-lg text-ink-600">Staff sign in with email, password and a second step.</p>
+        <p className="mt-3 max-w-sm text-ink-600">
+          Parent or guardian?{" "}
+          <a href="/family/sign-in/" className="font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4">
+            Sign in with your email
+          </a>{" "}
+          (no password needed).
+        </p>
         {live && (
           <form action={signIn} className="mt-10 max-w-sm space-y-3">
             {error && <p className="rounded-lg bg-due/10 p-3 text-sm text-due">{error === "no-access" ? "Your account isn’t linked to a school yet. Ask your director to invite you." : "Email or password is incorrect."}</p>}

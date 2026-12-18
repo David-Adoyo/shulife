@@ -278,3 +278,21 @@ export async function familyLinksEnabled(db: Db, familyId: string): Promise<bool
   const r = (await db.query(`select o.family_links_enabled from families f join organisations o on o.id = f.org_id where f.id = $1`, [familyId])).rows[0];
   return r ? Boolean(r.family_links_enabled) : true;
 }
+
+/* ---------- Guardian emails (what auto-linking matches against) ---------- */
+
+export async function guardianContacts(db: Db, orgId: string, familyId: string): Promise<Map<string, string | null>> {
+  const { rows } = await db.query(`select id, email from guardians where org_id = $1 and family_id = $2 and archived_at is null`, [orgId, familyId]);
+  return new Map(rows.map((r) => [r.id as string, (r.email as string | null) ?? null]));
+}
+
+export async function setGuardianEmail(db: Db, orgId: string, guardianId: string, email: string | null) {
+  const e = email ? normaliseEmail(email) : null;
+  if (e && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) throw new Error("That doesn’t look like an email address.");
+  const r = await db.query(`update guardians set email = $3 where id = $2 and org_id = $1 and archived_at is null`, [orgId, guardianId, e]);
+  if (!r.rowCount) throw new Error("Guardian not found.");
+}
+
+export async function familyParentAccounts(db: Db, orgId: string, familyId: string): Promise<number> {
+  return (await db.query(`select count(*)::int n from parent_links where org_id = $1 and family_id = $2 and status = 'approved'`, [orgId, familyId])).rows[0].n;
+}

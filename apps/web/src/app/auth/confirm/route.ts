@@ -11,7 +11,9 @@ export async function GET(req: NextRequest) {
   if (token_hash && type) {
     const sb = await supabaseServer();
     const { error } = await sb.auth.verifyOtp({ type, token_hash });
-    if (!error) return NextResponse.redirect(new URL(next.startsWith("/") ? next : "/app/", url.origin));
+    // Only same-site paths: "/family/", never "//elsewhere.example".
+    const safe = /^\/(?![\/\\])/.test(next) ? next : "/app/";
+    if (!error) return NextResponse.redirect(new URL(safe, url.origin));
   }
-  return NextResponse.redirect(new URL("/login/?error=link", url.origin));
+  return NextResponse.redirect(new URL(next.startsWith("/family") ? "/family/sign-in/?error=link" : "/login/?error=link", url.origin));
 }

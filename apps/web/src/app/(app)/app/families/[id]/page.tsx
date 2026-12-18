@@ -1,8 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 import { getPool, school, withDb } from "@/lib/db";
-import { FINANCE_KINDS, listFinanceRequests } from "@shulife/db";
+import { FINANCE_KINDS, familyParentAccounts, guardianContacts, listFinanceRequests } from "@shulife/db";
 import { requestFinanceAction } from "../../finance-actions";
 import { DONE, STATUS } from "../../approvals/labels";
+import { guardianEmailAction } from "../../parents/actions";
 import { formatDate, formatTime, gradeName } from "@shulife/core";
 import { familyDetail } from "@shulife/demo";
 import { Card, KSh, MatchBadge, PageTitle, Pill, SplitBar, balancePill } from "@/components/app/ui";
@@ -35,6 +36,10 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
   const finance = Boolean(getPool()) && can.requestFinance(session.role);
   const requests = finance ? ((await withDb((c) => listFinanceRequests(c, s.org.id, { familyId: d.family.id }))) ?? []) : [];
   const here = `/app/families/${d.family.id}/`;
+  const parentsLive = Boolean(getPool()) && can.parentAccess(session.role);
+  const [emails, accounts] = parentsLive
+    ? await Promise.all([withDb((c) => guardianContacts(c, s.org.id, d.family.id)), withDb((c) => familyParentAccounts(c, s.org.id, d.family.id))])
+    : [null, null];
 
   return (
     <>
@@ -100,7 +105,7 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
           <Card title="Guardians">
             <ul className="space-y-3 text-sm">
               {d.guardians.map((g) => (
-                <li key={g.id} className="flex items-center justify-between gap-3">
+                <li key={g.id} className="flex flex-wrap items-center justify-between gap-3">
                   <span>
                     <span className="font-semibold text-navy-900">{g.name}</span> <span className="text-ink-600">· {g.relationship}</span>
                     <span className="block text-ink-600">
@@ -108,9 +113,23 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
                     </span>
                   </span>
                   {g.isPayer && <span className="rounded-full bg-cream-100 px-2 py-0.5 text-xs font-semibold text-navy-900">Pays fees</span>}
+                  {emails && (
+                    <form action={guardianEmailAction} className="mt-2 flex w-full flex-wrap items-center gap-2">
+                      <input type="hidden" name="family" value={d.family.id} />
+                      <input type="hidden" name="guardian" value={g.id} />
+                      <input name="email" type="email" defaultValue={emails.get(g.id) ?? ""} placeholder="Parent’s email" aria-label={`Email for ${g.name}`} className="h-9 min-w-0 flex-1 rounded-lg border border-cream-200 px-2 text-sm" />
+                      <button className="h-9 rounded-full px-3 text-xs font-semibold text-navy-900 ring-1 ring-cream-200">Save</button>
+                    </form>
+                  )}
                 </li>
               ))}
             </ul>
+            {accounts !== null && (
+              <p className="mt-3 text-xs text-ink-600">
+                {accounts === 0 ? "No parent has signed in to this family yet." : `${accounts} signed-in parent${accounts === 1 ? "" : "s"} can see this family.`}{" "}
+                <a href="/app/parents/?tab=access" className="underline">Parent access</a>
+              </p>
+            )}
           </Card>
 
           {d.plan && (

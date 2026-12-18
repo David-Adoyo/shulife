@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { formatDate, formatKes, formatTime } from "@shulife/core";
 import { attendanceSummary, familyClaims, familyRefunds, type FamilyClaim, familyDocuments, markDocumentsViewed, type FamilyDocument, familyEnquiries, familyEvents, familyNotices, getModules, markNoticeRead, publishedResultsFor, type FamilyEvent, type FamilyNotice, type PublishedResult, type Thread } from "@shulife/db";
 import { parentView } from "@shulife/demo";
 import { Wordmark } from "@/components/brand";
 import { ENQUIRY_STATUS, ENQUIRY_TAGS, EVENT_KINDS } from "@/lib/comms-labels";
 import { getPool, orgForFamily, schoolForFamily, UUID_RE, withDb } from "@/lib/db";
-import { verifyParentToken } from "@/lib/session";
+import { familyAccess } from "@/lib/parent";
+import { parentTokenKind, verifyParentToken } from "@/lib/session";
 import { acknowledgeAction, claimAction, newEnquiryAction, replyAction, rsvpAction } from "./actions";
 import { T, type Lang } from "./strings";
 
@@ -25,8 +26,13 @@ type Q = { lang?: string; tab?: string; n?: string; t?: string; child?: string; 
 export default async function FamilyHub({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<Q> }) {
   const { token } = await params;
   const q = await searchParams;
-  const familyId = verifyParentToken(token);
-  if (!familyId) notFound();
+  const familyId = await familyAccess(token);
+  // A real link that no longer opens (school turned links off, or access was removed): ask to sign in.
+  if (!familyId) {
+    if (verifyParentToken(token)) redirect(`/family/sign-in/${q.lang === "sw" ? "?lang=sw" : ""}`);
+    notFound();
+  }
+  const viaAccount = parentTokenKind(token) === "session";
   const s = await schoolForFamily(familyId);
   if (!s) notFound();
   const v = parentView(s, familyId);
@@ -87,9 +93,16 @@ export default async function FamilyHub({ params, searchParams }: { params: Prom
           <p className="truncate font-display text-lg">{v.school}</p>
           <p className="truncate text-xs text-cream-100/70">{v.term.name} · {v.family.displayName}</p>
         </div>
-        <a href={href({ tab, n: q.n, t: q.t, child: q.child }).replace(`lang=${lang}`, `lang=${lang === "en" ? "sw" : "en"}`)} className="shrink-0 rounded-full bg-cream-50/10 px-3 py-1.5 text-xs font-semibold">
-          {t.otherLang}
-        </a>
+        <div className="flex shrink-0 items-center gap-2">
+          {viaAccount && (
+            <a href={`/family/?lang=${lang}`} className="rounded-full bg-cream-50/10 px-3 py-1.5 text-xs font-semibold">
+              {lang === "sw" ? "Watoto wangu" : "My children"}
+            </a>
+          )}
+          <a href={href({ tab, n: q.n, t: q.t, child: q.child }).replace(`lang=${lang}`, `lang=${lang === "en" ? "sw" : "en"}`)} className="rounded-full bg-cream-50/10 px-3 py-1.5 text-xs font-semibold">
+            {t.otherLang}
+          </a>
+        </div>
       </header>
 
       <main className="px-4 pt-5">

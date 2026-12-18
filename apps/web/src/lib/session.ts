@@ -101,15 +101,23 @@ export const can = {
   /** Finance controls (§10.9): finance staff ask, the director or head approve; never the same person. */
   requestFinance: (r: Role) => r === "director" || r === "head" || r === "bursar",
   approveFinance: (r: Role) => r === "director" || r === "head",
+  /** Parent access (§5.1, §3.7): the office sees requests; director, head or front office decide. */
+  parentAccess: (r: Role) => r === "director" || r === "head" || r === "bursar" || r === "front_office",
+  approveParents: (r: Role) => r === "director" || r === "head" || r === "front_office",
 };
 
 /* ---------- Parent links: signed, expiring, no password (§4.5) ---------- */
 
 const SECRET = process.env.PARENT_TOKEN_SECRET ?? "demo-only-secret-change-me";
 
-export function signParentToken(familyId: string, ttlDays = 30, now = Date.now()) {
+/**
+ * A signed family link. `session` links are minted for a signed-in parent and only work
+ * while that parent is signed in and still has access; plain links are the older private
+ * links a school sends, which each school can switch off.
+ */
+export function signParentToken(familyId: string, ttlDays = 30, now = Date.now(), kind: "link" | "session" = "link") {
   const exp = Math.floor(now / 1000) + ttlDays * 86_400;
-  const body = `${familyId}.${exp}`;
+  const body = kind === "session" ? `${familyId}.${exp}.s` : `${familyId}.${exp}`;
   const sig = createHmac("sha256", SECRET).update(body).digest("base64url");
   return `${Buffer.from(body).toString("base64url")}.${sig}`;
 }
@@ -123,6 +131,11 @@ export function verifyParentToken(token: string, now = Date.now()): string | nul
   const [familyId, exp] = body.split(".");
   if (!familyId || Number(exp) * 1000 < now) return null;
   return familyId;
+}
+
+export function parentTokenKind(token: string): "link" | "session" {
+  const body = Buffer.from(token.split(".")[0] ?? "", "base64url").toString();
+  return body.split(".")[2] === "s" ? "session" : "link";
 }
 
 /**
