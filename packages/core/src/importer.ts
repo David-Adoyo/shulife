@@ -13,6 +13,9 @@ export function parseCsv(text: string): string[][] {
   let cell = "";
   let quoted = false;
   const src = text.replace(/^﻿/, "");
+  // Text pasted straight from Excel or Google Sheets is tab-separated.
+  const firstLine = src.slice(0, src.search(/\r|\n/) === -1 ? undefined : src.search(/\r|\n/));
+  const sep = firstLine.includes("\t") ? "\t" : ",";
   for (let i = 0; i < src.length; i++) {
     const c = src[i];
     if (quoted) {
@@ -22,7 +25,7 @@ export function parseCsv(text: string): string[][] {
       } else if (c === '"') quoted = false;
       else cell += c;
     } else if (c === '"') quoted = true;
-    else if (c === ",") {
+    else if (c === sep) {
       row.push(cell);
       cell = "";
     } else if (c === "\n" || c === "\r") {

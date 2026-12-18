@@ -86,6 +86,20 @@ const en = {
     notAvailable: "That isn’t available any more.",
     footer: "Your family’s school page. Please don’t share this link.",
     demo: "Fictional demo school",
+    learning: "Learning",
+    results: "Results",
+    noResults: "No results have been published yet. The school publishes them after checking.",
+    outOf: "out of",
+    absentMark: "Absent",
+    attendance: "Attendance",
+    present: "Present",
+    absent: "Absent",
+    late: "Late",
+    excused: "Excused",
+    daysAway: "Days not present",
+    noAttendance: "No register has been taken yet.",
+    resultsNote: "These are the school’s published results for your child only.",
+    teacherComment: "Teacher’s comment",
   };
 
 const sw: Record<keyof typeof en, string> = {
@@ -173,6 +187,20 @@ const sw: Record<keyof typeof en, string> = {
     notAvailable: "Hii haipatikani tena.",
     footer: "Ukurasa wa familia yako shuleni. Tafadhali usishiriki kiungo hiki.",
     demo: "Shule ya mfano",
+    learning: "Masomo",
+    results: "Matokeo",
+    noResults: "Bado hakuna matokeo yaliyochapishwa. Shule huyachapisha baada ya kuyakagua.",
+    outOf: "kati ya",
+    absentMark: "Hakuwepo",
+    attendance: "Mahudhurio",
+    present: "Alikuwepo",
+    absent: "Hakuwepo",
+    late: "Alichelewa",
+    excused: "Ruhusa",
+    daysAway: "Siku ambazo hakuwepo",
+    noAttendance: "Bado hakuna mahudhurio yaliyorekodiwa.",
+    resultsNote: "Haya ni matokeo yaliyochapishwa na shule kwa ajili ya mtoto wako pekee.",
+    teacherComment: "Maoni ya mwalimu",
   };
 
 export const T: Record<Lang, Record<keyof typeof en, string>> = { en, sw };

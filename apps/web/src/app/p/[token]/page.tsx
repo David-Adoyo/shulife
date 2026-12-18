@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { formatDate, formatKes, formatTime } from "@shulife/core";
-import { familyEnquiries, familyEvents, familyNotices, markNoticeRead, type FamilyEvent, type FamilyNotice, type Thread } from "@shulife/db";
+import { attendanceSummary, familyEnquiries, familyEvents, familyNotices, getModules, markNoticeRead, publishedResultsFor, type FamilyEvent, type FamilyNotice, type PublishedResult, type Thread } from "@shulife/db";
 import { parentView } from "@shulife/demo";
 import { Wordmark } from "@/components/brand";
 import { ENQUIRY_STATUS, ENQUIRY_TAGS, EVENT_KINDS } from "@/lib/comms-labels";
@@ -19,7 +19,7 @@ import { T, type Lang } from "./strings";
 export const metadata: Metadata = { title: "Family Hub", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-type Tab = "home" | "updates" | "calendar" | "fees" | "enquiries";
+type Tab = "home" | "updates" | "calendar" | "learning" | "fees" | "enquiries";
 type Q = { lang?: string; tab?: string; n?: string; t?: string; child?: string; new?: string; done?: string; error?: string };
 
 export default async function FamilyHub({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<Q> }) {
@@ -33,7 +33,7 @@ export default async function FamilyHub({ params, searchParams }: { params: Prom
   if (!v) notFound();
   const lang: Lang = q.lang === "sw" || (q.lang !== "en" && v.family.lang === "sw") ? "sw" : "en";
   const t = T[lang];
-  const tab: Tab = (["home", "updates", "calendar", "fees", "enquiries"] as const).find((x) => x === q.tab) ?? "home";
+  const tab: Tab = (["home", "updates", "calendar", "learning", "fees", "enquiries"] as const).find((x) => x === q.tab) ?? "home";
   const live = Boolean(getPool());
   const org = live ? await orgForFamily(familyId) : null;
 
@@ -42,6 +42,20 @@ export default async function FamilyHub({ params, searchParams }: { params: Prom
   const [notices, events, threads] = org
     ? await Promise.all([withDb((c) => familyNotices(c, org, familyId)), withDb((c) => familyEvents(c, org, familyId)), withDb((c) => familyEnquiries(c, org, familyId))]).then(([a, b, c]) => [a ?? [], b ?? [], c ?? []] as [FamilyNotice[], FamilyEvent[], Thread[]])
     : ([demoNotices(v.notices), [] as FamilyEvent[], [] as Thread[]] as const);
+
+  // Learning: only published results, and only for this family's own children.
+  const kidIds = v.children.map((c) => c.id);
+  const learning = org && tab === "learning"
+    ? await withDb(async (c) => {
+        const mods = await getModules(c, org);
+        // This term, plus the last 90 days so recent registers always show.
+        const today = new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);
+        const recent = new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10);
+        const from = v.term.opening < recent ? v.term.opening : recent;
+        const to = v.term.closing > today ? v.term.closing : today;
+        return { results: await publishedResultsFor(c, org, kidIds), attendance: mods.attendance ? await attendanceSummary(c, org, kidIds, from, to) : null };
+      })
+    : null;
 
   const href = (query: Record<string, string | undefined>) => {
     const p = new URLSearchParams({ lang, ...Object.fromEntries(Object.entries(query).filter(([, x]) => x !== undefined)) as Record<string, string> });
@@ -158,6 +172,8 @@ export default async function FamilyHub({ params, searchParams }: { params: Prom
           </div>
         )}
 
+        {tab === "learning" && <Learning v={v} t={t} lang={lang} href={href} child={q.child} live={live} data={learning} />}
+
         {tab === "fees" && <Fees v={v} t={t} k={k} lang={lang} token={token} href={href} child={q.child} />}
 
         {tab === "enquiries" && <Enquiries threads={threads} q={q} t={t} lang={lang} href={href} hidden={hidden} live={live} />}
@@ -174,6 +190,7 @@ export default async function FamilyHub({ params, searchParams }: { params: Prom
           ["home", t.home, 0],
           ["updates", t.updates, unread.length],
           ["calendar", t.calendar, rsvpDue.length],
+          ...(live ? ([["learning", t.learning, 0]] as const) : []),
           ["fees", t.fees, 0],
           ["enquiries", t.help, answered.length],
         ] as const).map(([key, l, badge]) => (
@@ -579,4 +596,89 @@ function lineKind(kind: string, t: Str) {
 /** Offline demo (no database): the demo school's fictional notices, read-only. */
 function demoNotices(ns: { id: string; title: string; bodyEn: string; bodySw: string; sentAt: string }[]): FamilyNotice[] {
   return ns.map((n) => ({ id: n.id, title: n.title, bodyEn: n.bodyEn, bodySw: n.bodySw, priority: "routine", category: "general", publishedAt: n.sentAt, expiresAt: null, requiresAck: false, responsePrompt: null, learnerIds: [], readAt: null, acknowledgedAt: null, response: null, past: false }));
+}
+
+function Learning({ v, t, lang, href, child, live, data }: { v: View; t: Str; lang: Lang; href: Href; child?: string; live: boolean; data: { results: PublishedResult[]; attendance: Awaited<ReturnType<typeof attendanceSummary>> | null } | null }) {
+  if (!live || !data) return <Empty>{t.needsSchool}</Empty>;
+  const c = v.children.find((x) => x.id === child) ?? v.children[0];
+  const results = data.results.filter((r) => r.learnerId === c.id);
+  const att = data.attendance?.get(c.id);
+  return (
+    <div className="space-y-5">
+      <h1 className="font-display text-2xl text-navy-900">{t.learning}</h1>
+      {v.children.length > 1 && (
+        <nav aria-label={t.children} className="flex flex-wrap gap-2">
+          {v.children.map((x) => (
+            <a key={x.id} href={href({ tab: "learning", child: x.id })} aria-current={x.id === c.id ? "true" : undefined} className={`rounded-full px-3 py-1.5 text-sm font-semibold ${x.id === c.id ? "bg-navy-900 text-cream-50" : "ring-1 ring-cream-200 text-navy-900"}`}>
+              {x.name}
+            </a>
+          ))}
+        </nav>
+      )}
+      <p className="text-sm font-semibold text-navy-900">{c.fullName} · {c.grade} · ADM {c.admission}</p>
+
+      {data.attendance && (
+        <Section title={t.attendance}>
+          {!att || att.present + att.absent + att.late + att.excused === 0 ? (
+            <Empty>{t.noAttendance}</Empty>
+          ) : (
+            <div className="rounded-2xl bg-white p-4 ring-1 ring-cream-200">
+              <dl className="grid grid-cols-4 gap-2 text-center">
+                {(["present", "absent", "late", "excused"] as const).map((k) => (
+                  <div key={k} className="rounded-lg bg-cream-50 py-2">
+                    <dd className="font-display text-xl text-navy-900">{att[k]}</dd>
+                    <dt className="text-[0.7rem] text-ink-600">{t[k]}</dt>
+                  </div>
+                ))}
+              </dl>
+              {att.days.length > 0 && (
+                <>
+                  <p className="mt-3 text-xs font-semibold text-ink-600">{t.daysAway}</p>
+                  <ul className="mt-1 space-y-1 text-sm">
+                    {att.days.slice(0, 10).map((d) => (
+                      <li key={d.date} className="flex justify-between gap-2">
+                        <span>{fmtDay(d.date, lang)}{d.note ? ` · ${d.note}` : ""}</span>
+                        <span className="text-ink-600">{t[d.status]}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          )}
+        </Section>
+      )}
+
+      <Section title={t.results}>
+        {results.length === 0 ? (
+          <Empty>{t.noResults}</Empty>
+        ) : (
+          <div className="space-y-3">
+            {results.map((r) => {
+              const comment = r.subjects.find((x) => x.comment)?.comment;
+              return (
+                <article key={r.assessmentId} className="rounded-2xl bg-white p-4 ring-1 ring-cream-200">
+                  <h3 className="font-semibold text-navy-900">{r.name}</h3>
+                  <p className="text-xs text-ink-600">{fmtDay(r.publishedAt, lang)} · {t.outOf} {r.maxMarks}</p>
+                  <table className="mt-2 w-full text-sm">
+                    <tbody className="divide-y divide-cream-200">
+                      {r.subjects.map((x) => (
+                        <tr key={x.subjectId}>
+                          <td className="py-1.5 text-navy-900">{x.name}</td>
+                          <td className="py-1.5 text-right tabular-nums">{x.absent ? t.absentMark : x.marks ?? "–"}</td>
+                          <td className="w-16 py-1.5 text-right">{x.band && <span title={x.band.description ?? undefined} className="rounded bg-cream-100 px-1.5 py-0.5 text-xs font-semibold text-navy-900">{x.band.label}</span>}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {comment && <p className="mt-2 rounded-lg bg-cream-50 p-2 text-sm"><span className="text-xs font-semibold text-ink-600">{t.teacherComment}: </span>{comment}</p>}
+                </article>
+              );
+            })}
+            <p className="text-xs text-ink-600">{t.resultsNote}</p>
+          </div>
+        )}
+      </Section>
+    </div>
+  );
 }

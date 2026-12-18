@@ -91,6 +91,10 @@ export const can = {
   approveNotice: (r: Role) => r === "director" || r === "head",
   manageEvents: (r: Role) => r === "director" || r === "head" || r === "front_office",
   enquiries: (r: Role) => r === "director" || r === "head" || r === "bursar" || r === "front_office",
+  /** Academic records: not finance or front-office staff (§3.3–3.5). */
+  academics: (r: Role) => r === "director" || r === "head" || r === "class_teacher",
+  manageAcademics: (r: Role) => r === "director" || r === "head",
+  attendance: (r: Role) => r === "director" || r === "head" || r === "class_teacher",
 };
 
 /* ---------- Parent links: signed, expiring, no password (§4.5) ---------- */
@@ -113,4 +117,14 @@ export function verifyParentToken(token: string, now = Date.now()): string | nul
   const [familyId, exp] = body.split(".");
   if (!familyId || Number(exp) * 1000 < now) return null;
   return familyId;
+}
+
+/**
+ * The id recorded as the actor on changes. Signed-in staff use their user id; the demo
+ * (no sign-in) uses a fixed id per role, so "someone else must approve" still works there.
+ */
+export function actorId(session: Session): string {
+  if (session.userId) return session.userId;
+  const n = ROLES.findIndex((r) => r.id === session.role) + 1;
+  return `00000000-0000-4000-a000-0000000001${String(n).padStart(2, "0")}`;
 }

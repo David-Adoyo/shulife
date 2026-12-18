@@ -4,19 +4,18 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { cancelEvent, createEvent, createNotice, publishNotice, resolveFamilies, setEnquiryStatus, setNoticeStatus, staffReply, type Audience, type NoticeInput } from "@shulife/db";
 import { school, withDb } from "@/lib/db";
-import { can, getSession } from "@/lib/session";
+import { actorId, can, getSession } from "@/lib/session";
 
 /**
  * Staff actions for the communication centre. Every action re-checks the signed-in
  * staff member's role on the server; the UI hiding a button is never the only control.
  */
-const DEV_ACTOR = "00000000-0000-4000-a000-000000000001";
 const text = (f: FormData, k: string, max = 5000) => String(f.get(k) ?? "").trim().slice(0, max);
 
 async function staff() {
   const session = await getSession();
   const s = await school(session.orgId);
-  return { session, s, actor: session.userId ?? DEV_ACTOR };
+  return { session, s, actor: actorId(session) };
 }
 
 /** Read the audience fields shared by the notice and event forms. */
