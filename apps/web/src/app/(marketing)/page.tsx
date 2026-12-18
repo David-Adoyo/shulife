@@ -1,4 +1,5 @@
 import { Hero } from "@/components/hero";
+import { FillCircles } from "@/components/fill-circles";
 import { SiblingDemo } from "@/components/sibling-demo";
 import { ConnectTabs } from "@/components/connect-tabs";
 import { Container, DotLink, Intro, Panel } from "@/components/ui";
@@ -94,18 +95,7 @@ function EachNotice() {
             You keep your Paybill, your bank and any other system you use. Send us your learner and parent lists in Excel, and we’ll set up your classes, staff and families with you in an afternoon.
           </Intro>
         </div>
-        <ol className="grid grid-cols-1 justify-items-center gap-3 px-5 pb-14 pt-14 sm:grid-cols-2 sm:px-10 sm:pb-20 lg:px-16 xl:grid-cols-4 xl:gap-4">
-          {steps.map((s, i) => (
-            <li
-              key={s.t}
-              className="flex aspect-square w-full max-w-[340px] flex-col items-center justify-center rounded-full bg-cream-50 px-[14%] text-center xl:max-w-none"
-            >
-              <span className={`${label} text-gold-700`}>Step {i + 1}</span>
-              <h3 className="mt-3 font-display text-2xl leading-tight text-navy-900 xl:text-[1.75rem]">{s.t}</h3>
-              <p className="mt-3 text-[0.95rem] leading-snug text-ink-600">{s.d}</p>
-            </li>
-          ))}
-        </ol>
+        <FillCircles steps={steps} label={label} />
       </Panel>
 
       <div className="mx-auto mt-20 w-full max-w-[1000px] px-5 sm:mt-28 sm:px-8">
