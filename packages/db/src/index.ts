@@ -4,3 +4,4 @@ export * from "./comms";
 export * from "./academics";
 export * from "./extract";
 export * from "./documents";
+export * from "./finance";

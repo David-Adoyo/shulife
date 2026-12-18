@@ -243,7 +243,11 @@ export async function loadSchool(db: Db, orgId: string, opts: { today: string })
   for (const l of lines) linesByInvoice.set(l.invoice_id, [...(linesByInvoice.get(l.invoice_id) ?? []), l]);
   for (const inv of invoices) {
     const ls = linesByInvoice.get(inv.id) ?? [];
+    const seen = new Set<string>();
     for (const charge of ls.filter((l) => l.kind === "charge" && l.fee_item_id)) {
+      // An approved extra charge adds a second line for the same fee item: count it once, on the first line.
+      if (seen.has(charge.fee_item_id)) continue;
+      seen.add(charge.fee_item_id);
       const net = ls.filter((l) => l.fee_item_id === charge.fee_item_id).reduce((a, l) => a + Number(l.amount_cents), 0);
       if (net <= 0) continue;
       const f = feeById.get(charge.fee_item_id)!;
@@ -274,7 +278,10 @@ export async function loadSchool(db: Db, orgId: string, opts: { today: string })
     lines: openLines,
     ledger: ledger.map((e) => ({ id: e.id, learnerId: e.learner_id, termKey: termKey.get(e.term_id)!, at: iso(e.created_at), kind: e.kind, description: e.description, amount: Number(e.amount_cents), ref: e.ref ?? undefined })),
     payments: payments.map((p) => {
-      const a = (allocByPayment.get(p.id) ?? []).filter((x) => !x.reversal_of);
+      // Allocations still in force: not a reversal, and not since reversed.
+      const all = allocByPayment.get(p.id) ?? [];
+      const undone = new Set(all.filter((x) => x.reversal_of).map((x) => x.reversal_of));
+      const a = all.filter((x) => !x.reversal_of && !undone.has(x.id));
       const per = new Map<string, number>();
       for (const x of a) per.set(x.learner_id, (per.get(x.learner_id) ?? 0) + Number(x.amount_cents));
       const allocated = [...per.values()].reduce((s, v) => s + v, 0);

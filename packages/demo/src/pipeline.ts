@@ -71,21 +71,27 @@ export function applyPayment(s: School, p: Payment, familyId: string, learnerId:
   const fam = s.families.find((f) => f.id === familyId)!;
   const alloc = allocatePayment({ amount: p.amount, rule: s.org.allocationRule, children: childBalances(s, familyId), matchedLearnerId: learnerId });
   const posted: { ref?: string }[] = [];
+  // A payment matched again after an approved "move to another family" keeps its receipt
+  // number but needs fresh allocation ids (the earlier ones stay, reversed, in the ledger).
+  const again = Boolean(p.receiptNo);
+  const gen = again ? `~${Date.now().toString(36)}` : "";
   for (const line of alloc.lines) {
     const open = s.lines.get(line.lineId)!;
     open.outstanding -= line.amount;
-    const entry = { id: `${p.id}:${line.lineId}`, learnerId: line.learnerId, termKey: term.key, at: p.paidAt, kind: "allocation", description: open.termKey === term.key ? `Payment — ${open.feeItemName}` : `Payment — ${open.feeItemName} (${open.termKey.replace(/(\d+)-(\d)/, "Term $2 $1")})`, amount: -line.amount, ref: undefined as string | undefined } satisfies LedgerEntry;
+    const entry = { id: `${p.id}${gen}:${line.lineId}`, learnerId: line.learnerId, termKey: term.key, at: p.paidAt, kind: "allocation", description: open.termKey === term.key ? `Payment — ${open.feeItemName}` : `Payment — ${open.feeItemName} (${open.termKey.replace(/(\d+)-(\d)/, "Term $2 $1")})`, amount: -line.amount, ref: undefined as string | undefined } satisfies LedgerEntry;
     s.ledger.push(entry);
     posted.push(entry);
   }
   if (alloc.credit > 0) fam.credit += alloc.credit;
-  const campus = s.campuses.find((c) => c.id === p.campusId)!;
-  const year = Number(p.paidAt.slice(0, 4));
-  const key = `${campus.code}-${year}`;
-  s.receiptSeq[key] = (s.receiptSeq[key] ?? 0) + 1;
-  p.receiptNo = receiptNumber(campus.code, year, s.receiptSeq[key]);
-  p.verifyCode = verifyCode();
-  for (const e of posted) e.ref = p.receiptNo;
+  if (!again) {
+    const campus = s.campuses.find((c) => c.id === p.campusId)!;
+    const year = Number(p.paidAt.slice(0, 4));
+    const key = `${campus.code}-${year}`;
+    s.receiptSeq[key] = (s.receiptSeq[key] ?? 0) + 1;
+    p.receiptNo = receiptNumber(campus.code, year, s.receiptSeq[key]);
+    p.verifyCode = verifyCode();
+  }
+  for (const e of posted) e.ref = p.receiptNo ?? undefined;
   p.familyId = familyId;
   p.learnerId = learnerId;
   p.rule = alloc.rule;

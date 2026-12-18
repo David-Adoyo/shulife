@@ -224,4 +224,22 @@ commit;
 begin; set local role anon;
 select pg_temp.expect_error('anonymous visitors cannot read document records', 'select count(*) from document_records');
 commit;
+-- Finance controls: finance staff read requests and claims; nobody writes them directly
+insert into finance_requests (org_id, kind, family_id, amount_cents, reason, requested_by) values ('aaaaaaaa-0000-0000-0000-000000000000', 'refund', 'aaaaaaaa-0000-0000-0000-0000000000f0', 1000, 'Leaving', '00000000-0000-0000-0000-0000000000b1');
+insert into payment_claims (org_id, family_id, provider_ref, amount_cents) values ('aaaaaaaa-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-0000000000f0', 'QKTEST0001', 1000);
+select pg_temp.expect_error('nobody approves their own finance request', $q$update finance_requests set status = 'approved', decided_by = requested_by$q$);
+begin; select pg_temp.as_user('00000000-0000-0000-0000-0000000000b1'); set local role authenticated;
+select pg_temp.check('bursars see finance requests', (select count(*) from finance_requests), 1);
+select pg_temp.check('bursars see payment claims', (select count(*) from payment_claims), 1);
+select pg_temp.expect_error('finance requests cannot be approved directly', $q$update finance_requests set status = 'approved'$q$);
+commit;
+begin; select pg_temp.as_user('00000000-0000-0000-0000-0000000000f1'); set local role authenticated;
+select pg_temp.check('front office cannot see finance requests', (select count(*) from finance_requests), 0);
+commit;
+begin; select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1'); set local role authenticated;
+select pg_temp.check('class teachers cannot see payment claims', (select count(*) from payment_claims), 0);
+commit;
+begin; select pg_temp.as_user('00000000-0000-0000-0000-0000000000d2'); set local role authenticated;
+select pg_temp.check('other schools cannot see finance requests', (select count(*) from finance_requests), 0);
+commit;
 \echo ALL RLS TESTS PASSED
