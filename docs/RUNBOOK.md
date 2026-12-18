@@ -62,7 +62,7 @@ Built on 26 Nov 2026 through the Management API:
 - **Sign-in:** public sign-up off (staff join by invitation from Team), passwords ≥ 10 characters, TOTP on — required for director, head and bursar. New users get a `profiles` row; a pending `staff_invitations` row for their email becomes a `memberships` row automatically.
 - **Bookings:** "Book a demo" writes `demo_requests`; only users in `shulife_admins` can read them (admin console).
 - **Storage:** private buckets `crests`, `receipts`, `statements`, `slips`, `consent`; paths start with the organisation id.
-- **Demo data:** the fictional Mlima Academy is loaded so the app has something to show. Remove it before onboarding a real school: run `scripts/remove-demo.sql` in the SQL editor.
+- **Demo data:** the fictional Mlima Academy was removed from production on 18 Dec 2026 with `scripts/remove-demo.sql`. To seed it again for a local demo, set `SHULIFE_SEED_DEMO=1`.
 
 ### Still to do in Supabase (needs you)
 1. **First director and Shulife admin:** create your user in Authentication → Users → Invite, then in the SQL editor:
