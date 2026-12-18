@@ -9,11 +9,14 @@ export { createRateLimiter, handleInbound, hashMsisdn, normalizeMsisdn };
 async function schoolForSender(phoneHash: string) {
   if (!getPool()) return school();
   const org = await withDb(async (c) => (await c.query(`select org_id from guardians where phone_hash = $1 and archived_at is null order by created_at limit 1`, [phoneHash])).rows[0]?.org_id ?? null);
-  return school(org ?? (await demoOrgId()));
+  const id = org ?? (await demoOrgId());
+  return id ? school(id) : null;
 }
 
 export async function familyBalanceSafe(phoneHash: string) {
   const s = await schoolForSender(phoneHash);
+  // A number no school knows: no families, so the bot replies that it doesn't recognise the number.
+  if (!s) return { school: { name: "Shulife", officePhone: "", term: "" }, families: [] };
   const term = s.terms.find((t) => t.status === "open")!;
   return {
     school: { name: s.org.name, officePhone: s.org.officePhone, term: term.name },

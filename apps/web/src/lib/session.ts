@@ -5,7 +5,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { redirect } from "next/navigation";
 import { supabaseConfigured, supabaseServer } from "./supabase";
-import { membershipsFor } from "./supabase-admin";
+import { isShulifeAdmin, membershipsFor } from "./supabase-admin";
 
 /** The demo class teacher teaches Grade 4 East at Ruiru (looked up, so it works with database ids too). */
 async function teacherStreams() {
@@ -44,7 +44,7 @@ async function supabaseSession(): Promise<Session> {
   const all = await membershipsFor(data.user.id);
   const preferred = (await cookies()).get("shulife_org")?.value;
   const m = all.find((x) => x.org_id === preferred) ?? all[0];
-  if (!m) redirect("/login/?error=no-access");
+  if (!m) redirect((await isShulifeAdmin(data.user.id)) ? "/admin/" : "/login/?error=no-access");
   const rows = [m];
   const role = rows[0].role as Role;
   if (MFA_ROLES.includes(role)) {

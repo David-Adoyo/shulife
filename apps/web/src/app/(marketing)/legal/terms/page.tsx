@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
+import { termsSections, legalUpdated } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Terms of service", robots: { index: false } };
+export const metadata: Metadata = { title: "Terms of service" };
 
 export default function TermsPage() {
   return (
@@ -9,13 +10,8 @@ export default function TermsPage() {
       current="/legal/terms/"
       title="Terms of service"
       intro="The agreement between Shulife and the schools that use it."
-      covers={[
-        "Who can use Shulife and how accounts are set up",
-        "Subscription, billing per learner per term and the free period",
-        "What happens if a subscription is overdue, and why payment matching, receipts and parent balances never stop",
-        "Your school’s data, exports and what happens if you leave",
-        "Acceptable use, support and service availability",
-      ]}
+      updated={legalUpdated}
+      sections={termsSections}
     />
   );
 }

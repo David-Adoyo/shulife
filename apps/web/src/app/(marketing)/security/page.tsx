@@ -17,7 +17,7 @@ const practices = [
   { t: "Encrypted throughout", d: "Encrypted connections everywhere. M-Pesa credentials are stored in a vault and never shown again after saving.", icon: Icon.Shield },
   { t: "Append-only audit log", d: "Every payment, approval, published result, permission, export and settings action is recorded, and the director can read the log.", icon: Icon.Book },
   { t: "Private files", d: "Receipts, statements, slip photos and uploaded results sheets sit in private storage. Parents never see an original file, only their own child’s row.", icon: Icon.Receipt },
-  { t: "Backups and recovery", d: "Point-in-time recovery, with regular restore drills.", icon: Icon.Clock },
+  { t: "Records that can’t be rewritten", d: "Payments, receipts and ledger entries are append-only. A mistake is corrected with a new, approved entry, never by editing the old one.", icon: Icon.Clock },
 ];
 
 const roles = [
