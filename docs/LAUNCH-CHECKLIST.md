@@ -7,7 +7,8 @@
 | ≥ 90% auto-match on 300 simulated payments | ✅ `packages/demo/test/seed.test.ts` |
 | Supabase project, migrations applied, auth with TOTP for director/head/bursar | ✅ tested live (invite → password → authenticator → app) |
 | Booking form saves to Supabase; admin console shows bookings | ✅ tested live |
-| Custom SMTP for Supabase Auth emails (free-tier limits) | ⏳ Resend records added at HostPinnacle; waiting for the .co.ke nameserver change |
+| Custom SMTP for Supabase Auth emails (free-tier limits) | ✅ Resend verified; sign-in emails from noreply@shulife.co.ke (18 Dec 2026) |
+| Domain shulife.co.ke with HTTPS; www redirects | ✅ DNS at HostPinnacle (DirectAdmin zone) |
 | First director and Shulife admin accounts | ✅ Shulife admin account; first school is created from /admin |
 | Postgres-backed data source (load at startup, write-through) | ✅ `bash packages/db/scripts/pgtest.sh` |
 | Read models fully in SQL (needed for more than one app instance) | ⬜ |
