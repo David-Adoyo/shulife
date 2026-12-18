@@ -86,29 +86,25 @@ function EachPayment() {
   ];
   return (
     <section id="how-it-works" className={section}>
-      <div className="relative mx-auto w-full max-w-[1520px] px-3 sm:px-6">
-        <div aria-hidden className="absolute inset-x-3 top-0 h-[min(46rem,58%)] rounded-[22px] bg-cream-200 sm:inset-x-6 sm:rounded-[30px]" />
-        <div className="relative grid gap-12 px-5 pt-14 sm:px-10 sm:pt-20 lg:grid-cols-2 lg:px-16">
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <p className={`mb-4 ${label} text-gold-700`}>What happens to each payment</p>
-            <h2 className="font-display text-[2.2rem] leading-[1.08] text-navy-900 sm:text-5xl">Setting up takes an afternoon. After that, payments look after themselves.</h2>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-ink-600">You keep your school system, your Paybill and your bank. Send us your learner list in Excel and last term’s fee structure, and we’ll do the import with you.</p>
-            <DotLink href="/how-it-works/" className="mt-7">Full walkthrough</DotLink>
-          </div>
-          <ol className="flex flex-col items-center">
-            {steps.map((s, i) => (
-              <li
-                key={s.t}
-                className={`flex aspect-square w-full max-w-[min(560px,86vw)] flex-col items-center justify-center rounded-full px-[13%] text-center ${s.tone} ${i ? "mt-2" : ""}`}
-              >
-                <span className={`${label} text-gold-700`}>Step {i + 1}</span>
-                <h3 className="mt-3 font-display text-[1.6rem] leading-tight text-navy-900 sm:text-4xl">{s.t}</h3>
-                <p className="mt-3 max-w-xs text-[0.95rem] text-ink-600 sm:mt-4 sm:text-lg">{s.d}</p>
-              </li>
-            ))}
-          </ol>
+      <Panel className="bg-cream-200">
+        <div className="px-5 pt-14 sm:px-10 sm:pt-20 lg:px-16">
+          <Intro eyebrow="What happens to each payment" title="Setting up takes an afternoon. After that, payments look after themselves." link={{ href: "/how-it-works/", label: "Full walkthrough" }}>
+            You keep your school system, your Paybill and your bank. Send us your learner list in Excel and last term’s fee structure, and we’ll do the import with you.
+          </Intro>
         </div>
-      </div>
+        <ol className="grid grid-cols-1 justify-items-center gap-3 px-5 pb-14 pt-14 sm:grid-cols-2 sm:px-10 sm:pb-20 lg:px-16 xl:grid-cols-4 xl:gap-0">
+          {steps.map((s, i) => (
+            <li
+              key={s.t}
+              className={`flex aspect-square w-full max-w-[340px] flex-col items-center justify-center rounded-full px-[14%] text-center xl:max-w-none ${s.tone === "bg-gold-200" ? "bg-gold-200" : "bg-cream-50"} ${i ? "xl:-ml-4" : ""}`}
+            >
+              <span className={`${label} text-gold-700`}>Step {i + 1}</span>
+              <h3 className="mt-3 font-display text-2xl leading-tight text-navy-900 xl:text-[1.75rem]">{s.t}</h3>
+              <p className="mt-3 text-[0.95rem] leading-snug text-ink-600">{s.d}</p>
+            </li>
+          ))}
+        </ol>
+      </Panel>
 
       <div className="mx-auto mt-20 w-full max-w-[1000px] px-5 sm:mt-28 sm:px-8">
         <a href="/for-bursars/#matching" className="group flex min-h-20 items-center justify-center gap-4 rounded-[14px] bg-gold-200 px-6 py-4 text-center text-navy-950 transition hover:bg-gold-300">

@@ -31,9 +31,9 @@ export function Hero() {
   const a = audiences[who];
 
   return (
-    <section id="top" className="pt-2">
-      <div className="mx-auto w-full max-w-[1520px] px-3 sm:px-6">
-        <div className="relative min-h-[620px] overflow-hidden rounded-[22px] bg-navy-900 sm:min-h-[700px] sm:rounded-[30px] lg:min-h-[min(820px,calc(100svh-90px))]">
+    <section id="top">
+      <div>
+        <div className="relative min-h-[max(100svh,640px)] overflow-hidden bg-navy-900">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             key={a.image}
@@ -45,9 +45,9 @@ export function Hero() {
             fetchPriority="high"
           />
           <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy-950/85 via-navy-950/40 to-navy-950/0" />
-          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-navy-950/20" />
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/70 via-transparent to-navy-950/45" />
 
-          <div className="on-photo relative flex min-h-[inherit] flex-col px-6 pb-24 pt-6 sm:px-12 sm:pt-8 lg:px-16 lg:pb-28">
+          <div className="on-photo relative mx-auto flex min-h-[inherit] w-full max-w-[1520px] flex-col px-5 pb-20 pt-[96px] sm:px-8 lg:px-10 lg:pb-24">
             <div role="tablist" aria-label="Choose your view" className="inline-flex self-start rounded-full bg-navy-950/40 p-1 ring-1 ring-gold-200/25 backdrop-blur-sm">
               {(Object.keys(audiences) as Key[]).map((k) => (
                 <button
@@ -62,7 +62,7 @@ export function Hero() {
               ))}
             </div>
 
-            <div key={who} className="mt-auto max-w-2xl pt-24">
+            <div key={who} className="mt-auto max-w-2xl pt-10">
               <p className="mb-5 font-mono text-[0.75rem] uppercase tracking-[0.06em] text-gold-200">
                 {who === "schools" ? "School fees, without the paperwork" : "For parents and guardians"}
               </p>

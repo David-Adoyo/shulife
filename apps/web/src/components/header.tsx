@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Wordmark } from "./brand";
 import { Icon } from "./icons";
 
@@ -95,6 +96,9 @@ export function Header() {
   const [mobile, setMobile] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const closeTimer = useRef<number | undefined>(undefined);
+  const home = usePathname() === "/";
+  // On the homepage the bar sits over the full-screen photo until the page scrolls.
+  const over = home && !scrolled && !open && !mobile;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -129,17 +133,17 @@ export function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-[background,box-shadow] duration-300 ${
-        scrolled || open ? "bg-cream-50/95 shadow-[0_1px_0_rgb(20_32_74/0.08)] backdrop-blur-md" : "bg-cream-50"
+      className={`${home ? "fixed inset-x-0" : "sticky"} top-0 z-50 transition-[background,box-shadow] duration-300 ${
+        over ? "bg-transparent" : scrolled || open ? "bg-cream-50/95 shadow-[0_1px_0_rgb(20_32_74/0.08)] backdrop-blur-md" : "bg-cream-50"
       }`}
       onMouseLeave={leave}
     >
       <div className="mx-auto flex h-[72px] w-full max-w-[1520px] items-center gap-6 px-5 sm:px-8 lg:px-10">
         <a href="/" className="shrink-0" aria-label="Shulife home">
-          <Wordmark size="md" className="max-sm:h-6" />
+          <Wordmark size="md" tone={over ? "cream" : "navy"} className="max-sm:h-6" />
         </a>
 
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-0.5 rounded-full bg-cream-100 p-1 lg:flex">
+        <nav aria-label="Main" className={`ml-auto hidden items-center gap-0.5 rounded-full p-1 lg:flex ${over ? "bg-navy-950/35 ring-1 ring-gold-200/20 backdrop-blur-md" : "bg-cream-100"}`}>
           {menus.map((m) => (
             <button
               key={m.id}
@@ -149,7 +153,7 @@ export function Header() {
               onMouseEnter={() => enter(m.id)}
               onClick={() => setOpen(open === m.id ? null : m.id)}
               className={`inline-flex h-10 items-center gap-1 rounded-full px-4 text-[0.92rem] font-medium transition-colors ${
-                open === m.id ? "bg-navy-900 text-cream-50" : "text-navy-900 hover:bg-cream-200"
+                open === m.id ? "bg-navy-900 text-cream-50" : over ? "text-gold-200 hover:bg-gold-200/15" : "text-navy-900 hover:bg-cream-200"
               }`}
             >
               {m.label}
@@ -161,7 +165,7 @@ export function Header() {
               key={l.label}
               href={l.href}
               onMouseEnter={() => setOpen(null)}
-              className="inline-flex h-10 items-center rounded-full px-4 text-[0.92rem] font-medium text-navy-900 transition-colors hover:bg-cream-200"
+              className={`inline-flex h-10 items-center rounded-full px-4 text-[0.92rem] font-medium transition-colors ${over ? "text-gold-200 hover:bg-gold-200/15" : "text-navy-900 hover:bg-cream-200"}`}
             >
               {l.label}
             </a>
@@ -169,7 +173,7 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <a href="/login/" className="inline-flex h-12 items-center rounded-full px-4 text-[0.92rem] font-medium text-navy-900 underline-offset-4 hover:underline">
+          <a href="/login/" className={`inline-flex h-12 items-center rounded-full px-4 text-[0.92rem] font-medium underline-offset-4 hover:underline ${over ? "text-gold-200" : "text-navy-900"}`}>
             Log in
           </a>
           <a
@@ -183,7 +187,7 @@ export function Header() {
 
         <button
           type="button"
-          className="ml-auto inline-flex size-11 items-center justify-center rounded-full text-navy-900 hover:bg-navy-50 lg:hidden"
+          className={`ml-auto inline-flex size-11 items-center justify-center rounded-full lg:hidden ${over ? "bg-navy-950/35 text-gold-200 backdrop-blur-md" : "text-navy-900 hover:bg-navy-50"}`}
           aria-label={mobile ? "Close menu" : "Open menu"}
           aria-expanded={mobile}
           onClick={() => setMobile(!mobile)}
