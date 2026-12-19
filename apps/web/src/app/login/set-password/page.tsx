@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Wordmark } from "@/components/brand";
 import { supabaseConfigured, supabaseServer } from "@/lib/supabase";
+import { PasswordInput } from "@/components/password-input";
 import { setPassword } from "../actions";
 import { SessionFromLink } from "@/components/app/session-from-link";
 
@@ -29,8 +30,8 @@ export default async function SetPassword({ searchParams }: { searchParams: Prom
         <p className="text-ink-600">Choose a password for {data.user.email}. At least 10 characters.</p>
         {error && <p className="rounded-lg bg-due/10 p-3 text-sm text-due">{error === "short" ? "Use at least 10 characters." : error === "match" ? "The two passwords don’t match." : "Could not save the password. Please try again."}</p>}
         <input name="full_name" placeholder="Your full name" required className="h-12 w-full rounded-xl border border-cream-200 px-4" />
-        <input name="password" type="password" minLength={10} required autoComplete="new-password" placeholder="New password" className="h-12 w-full rounded-xl border border-cream-200 px-4" />
-        <input name="confirm" type="password" minLength={10} required autoComplete="new-password" placeholder="Repeat password" className="h-12 w-full rounded-xl border border-cream-200 px-4" />
+        <PasswordInput name="password" minLength={10} autoComplete="new-password" placeholder="New password" />
+        <PasswordInput name="confirm" minLength={10} autoComplete="new-password" placeholder="Repeat password" />
         <button className="h-12 w-full rounded-full bg-navy-900 font-semibold text-cream-50">Save and continue</button>
       </form>
     </main>

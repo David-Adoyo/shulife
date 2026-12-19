@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Wordmark, Mark } from "@/components/brand";
 import { signParentToken } from "@/lib/session";
 import { supabaseConfigured } from "@/lib/supabase";
+import { PasswordInput } from "@/components/password-input";
 import { signIn } from "./actions";
 
 export const metadata: Metadata = { title: "Log in" };
@@ -28,11 +29,15 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         </p>
         {live && (
           <form action={signIn} className="mt-10 max-w-sm space-y-3">
-            {error && <p className="rounded-lg bg-due/10 p-3 text-sm text-due">{error === "no-access" ? "Your account isn’t linked to a school yet. Ask your director to invite you." : "Email or password is incorrect."}</p>}
+            {error && <p className="rounded-lg bg-due/10 p-3 text-sm text-due">{error === "no-access" ? "Your account isn’t linked to a school yet. Ask your director to invite you." : <>Email or password is incorrect. <a href="/login/reset/" className="font-semibold underline">Reset your password</a></>}</p>}
             <input name="email" type="email" required autoComplete="email" placeholder="Email" className="h-12 w-full rounded-xl border border-cream-200 px-4" />
-            <input name="password" type="password" required autoComplete="current-password" placeholder="Password" className="h-12 w-full rounded-xl border border-cream-200 px-4" />
+            <PasswordInput name="password" placeholder="Password" autoComplete="current-password" />
+            <div className="flex justify-end">
+              <a href="/login/reset/" className="text-sm font-semibold text-navy-900 underline decoration-gold-500 decoration-2 underline-offset-4 hover:text-navy-700">
+                Forgot your password?
+              </a>
+            </div>
             <button className="h-12 w-full rounded-full bg-navy-900 font-semibold text-cream-50">Sign in</button>
-            <a href="/login/reset/" className="block pt-1 text-sm font-semibold text-navy-900 underline decoration-gold-500 underline-offset-4">Forgot your password?</a>
           </form>
         )}
         {parentLink && (
